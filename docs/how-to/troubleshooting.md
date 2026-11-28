@@ -64,10 +64,9 @@ Common messages:
 
 `clientConfig is ignored because clientPackage is not configured, so no client
 is generated` is a warning, not a failure. It appears when client settings
-reach an execution that does not set `clientPackage`. This is common when
-client settings are shared: Gradle's `clientConfig` applies to every
-execution, and Maven plugin-level configuration is inherited by every
-execution.
+reach an execution that does not set `clientPackage`, which is common when
+client settings are shared between executions. The rules are in
+[Configuration warnings](../reference/generator-configuration.md#configuration-warnings).
 
 If the execution should generate clients, add `clientPackage` (and
 `modelPackage`). If it intentionally generates only models, schemas, or a
@@ -151,9 +150,11 @@ The contract is not coerced or stripped to make generation continue.
 
 Use the exception's contract path or schema name to identify the incompatible
 input. Then either select an output that supports that input or deliberately
-change the contract or target configuration. Common target requirements, such
-as native Avro and Protobuf package matching, are documented under
-[required combinations](../reference/generator-configuration.md#required-combinations-and-diagnostics).
+change the contract or target configuration. The
+[generation compatibility errors](../reference/supported-capabilities.md#generation-compatibility-errors)
+list what generation rejects in a valid contract. Native Avro and Protobuf
+models also need matching packages; see
+[Native Avro and Protobuf models](../reference/generator-configuration.md#native-avro-and-protobuf-models).
 The [capability matrix](../reference/supported-capabilities.md) records broader
 target limitations.
 
@@ -167,19 +168,12 @@ contract, or do not generate Avro for that schema. See
 
 ## Resolve a protoc resolution failure
 
-Native Protobuf models (`modelType` `protobuf-message`) run `protoc`, which is
-resolved as the artifact `com.google.protobuf:protoc` the first time it is
-needed. If resolution fails, the build has no access to a repository that
-provides it:
-
-- Maven resolves it through the project's repositories, so `settings.xml`
-  mirrors, proxies, and credentials apply. Make the artifact available in your
-  repository manager.
-- Gradle resolves it from the project's `repositories`. Add a repository that
-  provides it, for example `mavenCentral()` or your mirror.
-- The CLI reads it from the local Maven repository (`~/.m2/repository`, or
-  `maven.repo.local`) or downloads it from Maven Central using the JVM proxy
-  settings.
+Native Protobuf models (`modelType` `protobuf-message`) run `protoc`. If it
+cannot be resolved, the build has no access to a repository that provides it.
+Make `com.google.protobuf:protoc` available to the build as described in
+[Protobuf compiler](../reference/generator-configuration.md#protobuf-compiler),
+for example by adding `mavenCentral()` or your mirror to the Gradle
+`repositories`.
 
 On machines without repository access, point the generator at a local
 executable: Maven `protocExecutable`, Gradle `protocExecutable`, or CLI
@@ -187,9 +181,9 @@ executable: Maven `protocExecutable`, Gradle `protocExecutable`, or CLI
 
 ## Resolve an output destination conflict
 
-An existing `outputDirectory` must be a directory, and `outputFile` must not be
-a directory. Correct either path when the frontend reports one of these
-conditions.
+The frontend reports a conflict when an existing `outputDirectory` is not a
+directory or `outputFile` is a directory. Correct the path. The rules are in
+[Output directories](../reference/generator-configuration.md#output-directories).
 
 If multiple artifacts resolve to the same normalized destination, generation
 reports the destination and each colliding artifact before writing. Move
@@ -197,9 +191,17 @@ reports the destination and each colliding artifact before writing. Move
 directory or package so every artifact has a distinct destination.
 
 If staging or committing a file fails, use the artifact and destination in the
-message to correct the unwritable or conflicting filesystem path. Output path
-semantics and frontend defaults are documented under
-[Output directories](../reference/generator-configuration.md#output-directories).
+message to correct the unwritable or conflicting filesystem path.
+
+## Resolve a duplicate entry in Gradle processResources
+
+Two Gradle executions that write a schema to the same resource path fail
+`processResources` with a duplicate entry error. The plugin adds each
+execution's output directory to the resources without a duplicates strategy.
+Give the executions distinct `schemaPackage` values or distinct
+`outputDirectory` values so each schema has its own path. See
+[Gradle](gradle.md#generate-schemas). Maven does not fail here; it keeps the
+last copy.
 
 ## Understand removed or remaining generated files
 

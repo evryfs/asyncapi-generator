@@ -65,12 +65,14 @@ Each execution also has its own task. The `models` execution above creates `gene
 ```
 
 By default, that execution writes generated files below
-`build/generated/asyncapi/models`. When the `java` or
-`org.jetbrains.kotlin.jvm` plugin is applied, an execution that generates
-sources adds the output directory to the `main` Java and Kotlin sources, and
-one that generates schemas adds its schema files to `processResources`.
-Compilation and resource processing depend on the generation task
-automatically, and the project's own resources are left as they are.
+`build/generated/asyncapi/models`. The rules for output paths are in
+[Output directories](../reference/generator-configuration.md#output-directories).
+
+When the `java` or `org.jetbrains.kotlin.jvm` plugin is applied, an execution
+that generates sources adds the output directory to the `main` Java and Kotlin
+sources, and one that generates schemas adds its schema files to
+`processResources`. Compilation and resource processing depend on the generation
+task automatically, and the project's own resources are left as they are.
 
 ## Configure models
 
@@ -125,9 +127,16 @@ asyncApiGenerator {
 }
 ```
 
+An empty `clientConfig {}` block counts as absent. With `clientPackage` set
+and no client setting, the task fails with
+`clientConfig is required when clientPackage is configured`; set at least
+`clientType` or another client setting.
+
 An execution without `clientPackage` ignores the shared `clientConfig` and
 prints the `unused-client-config` warning. Silence it for executions that
-intentionally generate no client, either for every execution or for one:
+intentionally generate no client, either for every execution or for one. See
+[Configuration warnings](../reference/generator-configuration.md#configuration-warnings)
+for the rules:
 
 ```kotlin
 asyncApiGenerator {
@@ -146,8 +155,7 @@ asyncApiGenerator {
 }
 ```
 
-An execution silences the union of the top-level and its own list. Unknown
-warning ids fail the task. See
+See
 [Generate Spring Kafka clients](generate-spring-kafka-clients.md) for every
 client setting.
 
@@ -170,11 +178,18 @@ asyncApiGenerator {
 The schema-only generator profiles are `avro-schema`, `protobuf-schema`, and
 `json-schema`.
 
+Two executions that write a schema to the same resource path fail
+`processResources` with a duplicate entry, because each output directory is
+added to the resources without a duplicates strategy. Give the executions
+distinct `schemaPackage` values or distinct `outputDirectory` values.
+
 ## Resolve protoc for native Protobuf models
 
 Executions with `modelConfig.modelType` `protobuf-message` resolve
 `com.google.protobuf:protoc` through the `asyncApiProtoc` configuration from
-the project's repositories. Declare a repository that provides it:
+the project's repositories; see
+[Protobuf compiler](../reference/generator-configuration.md#protobuf-compiler).
+Declare a repository that provides it:
 
 ```kotlin
 repositories {
