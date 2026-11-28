@@ -18,10 +18,8 @@ internal class GenerateOneOfTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class PaymentBase(
-
                 val paymentType: PaymentType
-            ) {
-            }
+            )
             """.trimIndent()
         assertEquals(expected, dataClass)
     }
@@ -38,13 +36,11 @@ internal class GenerateOneOfTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class CardPayment(
-
                 val paymentType: PaymentType,
 
                 @field:Pattern(regexp = "^[0-9]{16}$")
                 val cardNumber: String
-            ) : Payment {
-            }
+            ) : Payment
             """.trimIndent()
         assertEquals(expected, dataClass)
     }
@@ -61,13 +57,11 @@ internal class GenerateOneOfTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class BankPayment(
-
                 val paymentType: PaymentType,
 
                 @field:Pattern(regexp = "^[A-Z0-9]{15,34}$")
                 val iban: String
-            ) : Payment {
-            }
+            ) : Payment
             """.trimIndent()
         assertEquals(expected, dataClass)
     }

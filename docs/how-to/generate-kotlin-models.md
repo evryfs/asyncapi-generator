@@ -141,8 +141,10 @@ including values that start with a quote or a YAML block marker, such as
 
 ### Documentation
 
-Schema `description` values become KDoc or Javadoc. The text is written so it
-cannot break the comment:
+Schema `description` values become KDoc or Javadoc. A model gets a doc comment
+only when it or one of its properties has a description, and only described
+properties get a `@param` line. The text is written so it cannot break the
+comment:
 
 - A `*/` sequence is escaped in both languages so it cannot end the comment
   early. KDoc also escapes a `/*` sequence, because Kotlin block comments nest.

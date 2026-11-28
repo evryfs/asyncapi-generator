@@ -18,7 +18,6 @@ internal class GenerateReadWriteOnlyTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class AccessControlledObject(
-
                 @JsonProperty(access = Access.READ_ONLY)
                 val id: String? = null,
 
@@ -29,8 +28,7 @@ internal class GenerateReadWriteOnlyTest : AbstractKotlinGeneratorClass() {
 
                 @JsonProperty(access = Access.READ_WRITE)
                 val secretKey: String? = null
-            ) {
-            }
+            )
             """.trimIndent()
 
         assertEquals(expected, dataClass)

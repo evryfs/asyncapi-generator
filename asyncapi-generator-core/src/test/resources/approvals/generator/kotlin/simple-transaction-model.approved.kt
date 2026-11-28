@@ -13,22 +13,14 @@ import java.util.UUID
  * A very small transaction object used to validate primitive mappings and basic constraints in the Kotlin generator.
  *
  * @param [transactionId] Globally unique identifier for this transaction.
- *
  * @param [amount] Monetary amount of this transaction.
- *
  * @param [currency] ISO-4217 currency code.
- *
  * @param [bookingDate] Booking date in system (local ledger) time.
- *
  * @param [createdAt] Timestamp when the transaction was created.
- *
  * @param [active] Indicates whether the transaction is currently active.
- *
  * @param [description] Optional human-readable description of the transaction. This can be shown in statements or UI.
- *
  */
 data class SimpleTransactionType(
-
     val transactionId: UUID,
 
     @field:DecimalMin(value = "-1000000000", inclusive = true)
@@ -47,5 +39,4 @@ data class SimpleTransactionType(
 
     @field:Size(max = 200)
     val description: String? = null
-) {
-}
+)

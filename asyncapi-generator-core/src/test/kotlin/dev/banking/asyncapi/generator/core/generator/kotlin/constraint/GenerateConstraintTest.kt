@@ -18,7 +18,6 @@ internal class GenerateConstraintTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class StringConstraintsType(
-
                 @field:Size(max = 255)
                 @field:Email
                 val email: String,
@@ -33,8 +32,7 @@ internal class GenerateConstraintTest : AbstractKotlinGeneratorClass() {
                 @field:Size(min = 2, max = 2)
                 @field:Pattern(regexp = "[A-Z]{2}")
                 val countryCode: String? = null
-            ) {
-            }
+            )
             """.trimIndent()
         assertEquals(expected, dataClass)
     }

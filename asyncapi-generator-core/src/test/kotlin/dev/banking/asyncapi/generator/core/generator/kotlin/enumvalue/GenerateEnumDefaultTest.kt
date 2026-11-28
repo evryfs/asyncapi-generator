@@ -19,14 +19,12 @@ internal class GenerateEnumDefaultTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class Task(
-
                 val id: String? = null,
 
                 val status: TaskStatus? = TaskStatus.IN_PROGRESS,
 
                 val priority: Priority? = Priority.MEDIUM
-            ) {
-            }
+            )
             """.trimIndent()
 
         assertEquals(expected, dataClass)

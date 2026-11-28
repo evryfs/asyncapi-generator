@@ -19,7 +19,6 @@ internal class GenerateStringDefaultValueTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class UserSignedUp(
-
                 val userId: String = "myString",
 
                 @field:Email
@@ -28,8 +27,7 @@ internal class GenerateStringDefaultValueTest : AbstractKotlinGeneratorClass() {
                 val createdAt: OffsetDateTime,
 
                 val referralCode: String? = null
-            ) {
-            }
+            )
             """.trimIndent()
 
         assertEquals(expected, dataClass)
@@ -48,7 +46,6 @@ internal class GenerateStringDefaultValueTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class UserSignedUp(
-
                 val userId: String = "null",
 
                 @field:Email
@@ -57,8 +54,7 @@ internal class GenerateStringDefaultValueTest : AbstractKotlinGeneratorClass() {
                 val createdAt: OffsetDateTime,
 
                 val referralCode: String? = null
-            ) {
-            }
+            )
             """.trimIndent()
 
         assertEquals(expected, dataClass)

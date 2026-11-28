@@ -18,7 +18,6 @@ internal class GenerateKafkaExampleTest : AbstractKotlinGeneratorClass() {
         val expectedDataClass =
             """
             data class CustomerReadPayload(
-
                 val customerId: String,
 
                 @field:Min(0L)
@@ -35,8 +34,7 @@ internal class GenerateKafkaExampleTest : AbstractKotlinGeneratorClass() {
 
                 @field:Email
                 val email: String? = null
-            ) {
-            }
+            )
             """.trimIndent()
         assertEquals(expectedDataClass, dataClass)
     }
@@ -74,13 +72,11 @@ internal class GenerateKafkaExampleTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class CustomerEmailPayload(
-
                 val customerId: String? = null,
 
                 @field:Email
                 val email: String? = null
-            ) {
-            }
+            )
             """.trimIndent()
         assertEquals(expected, dataClass)
     }
@@ -97,12 +93,10 @@ internal class GenerateKafkaExampleTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class CustomerPhoneNumberPayload(
-
                 val customerId: String? = null,
 
                 val phoneNumber: String? = null
-            ) {
-            }
+            )
             """.trimIndent()
         assertEquals(expected, dataClass)
     }

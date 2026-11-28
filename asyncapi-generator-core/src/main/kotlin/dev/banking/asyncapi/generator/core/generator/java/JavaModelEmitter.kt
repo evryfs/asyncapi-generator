@@ -157,6 +157,7 @@ internal class JavaModelEmitter(
             "packageName" to model.packageName,
             "name" to model.name,
             "description" to DocComments.toJavaDocLines(model.description),
+            "hasDescription" to DocComments.toJavaDocLines(model.description).isNotEmpty(),
             "hasJsonValues" to model.constants.any { it.jsonValue != null },
             "values" to model.constants.map { it.copy(jsonValue = it.jsonValue?.let(SourceLiteralEscaper::forJava)) },
         )
@@ -166,6 +167,7 @@ internal class JavaModelEmitter(
             "packageName" to model.packageName,
             "interfaceName" to model.name,
             "description" to DocComments.toJavaDocLines(model.description),
+            "hasDescription" to DocComments.toJavaDocLines(model.description).isNotEmpty(),
             "discriminator" to model.discriminator?.let(SourceLiteralEscaper::forJava),
             "deduction" to model.deduction,
             "hasTypeInfo" to (model.discriminator != null || model.deduction),

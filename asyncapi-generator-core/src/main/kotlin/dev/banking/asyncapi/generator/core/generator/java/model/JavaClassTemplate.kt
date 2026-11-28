@@ -9,6 +9,7 @@ package dev.banking.asyncapi.generator.core.generator.java.model
  * @property fields the template fields of each property, in contract order
  * @property allFields the template fields of every property, for the all-arguments constructor
  * @property hasFields whether the class has properties
+ * @property hasClassDoc whether the class gets a doc comment
  * @property imports the sorted imports
  * @property implementsClause the `implements` clause, or empty
  * @property classAnnotations the annotations on the class
@@ -20,6 +21,7 @@ internal data class JavaClassTemplate(
     val fields: List<Map<String, Any?>>,
     val allFields: List<Map<String, Any?>> = fields,
     val hasFields: Boolean = fields.isNotEmpty(),
+    val hasClassDoc: Boolean = classDocLines.isNotEmpty(),
     val imports: List<String> = emptyList(),
     val implementsClause: String = "",
     val classAnnotations: List<String> = emptyList(),

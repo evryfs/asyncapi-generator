@@ -122,26 +122,14 @@ package com.example.events.model
 import jakarta.validation.constraints.Email
 import java.time.OffsetDateTime
 
-/**
- * UserSignedUp model
- *
- * @param [userId]
- *
- * @param [email]
- *
- * @param [createdAt]
- *
- */
 data class UserSignedUp(
-
     val userId: String,
 
     @field:Email
     val email: String,
 
     val createdAt: OffsetDateTime? = null
-) {
-}
+)
 ```
 
 Required properties are non-null, optional properties default to `null`, and

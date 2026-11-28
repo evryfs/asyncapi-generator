@@ -18,12 +18,10 @@ internal class GenerateConditionalTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class ConditionalExample(
-
                 val type: Type,
 
                 val value: Any
-            ) {
-            }
+            )
             """.trimIndent()
         assertEquals(expected, dataClass)
     }

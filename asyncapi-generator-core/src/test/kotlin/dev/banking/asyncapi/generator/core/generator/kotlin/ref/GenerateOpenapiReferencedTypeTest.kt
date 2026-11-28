@@ -19,12 +19,10 @@ internal class GenerateOpenapiReferencedTypeTest : AbstractKotlinGeneratorClass(
     private val messageClassBody =
         """
         data class Message(
-
             val text: String? = null,
 
             val actionType: ActionType? = null
-        ) {
-        }
+        )
         """.trimIndent()
 
     @Test

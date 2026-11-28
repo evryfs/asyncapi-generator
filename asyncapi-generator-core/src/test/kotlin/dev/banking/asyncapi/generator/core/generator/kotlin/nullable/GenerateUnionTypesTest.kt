@@ -18,7 +18,6 @@ internal class GenerateUnionTypesTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class UnionTypes(
-
                 val stringOrArray: Any,
 
                 val arrayOrNull: List<String>? = null,
@@ -26,8 +25,7 @@ internal class GenerateUnionTypesTest : AbstractKotlinGeneratorClass() {
                 val stringArrayOrNull: Any? = null,
 
                 val stringOrNull: String? = null
-            ) {
-            }
+            )
             """.trimIndent()
         assertEquals(expected, dataClass)
     }

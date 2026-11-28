@@ -6,11 +6,13 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 {{/hasTypeInfo}}
 
+{{#hasDescription}}
 /**
 {{#description}}
- * {{.}}
+ * {{{.}}}
 {{/description}}
  */
+{{/hasDescription}}
 {{#discriminator}}
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,
