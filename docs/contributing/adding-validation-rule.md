@@ -44,14 +44,20 @@ Start the message with the object's `ValidationPath` and pass the source
 location of the offending field so users see the file, line, and snippet:
 
 ```kotlin
-walk.results.error(
+val results = walk.results
+results.requireNonBlank(
+    node.name,
+    "name",
+    path,
     LICENSE_NAME_REQUIRED,
-    "$path 'name' is required and cannot be empty.",
     asyncApiContext.modelTracking.getSourceLocation(node, node::name),
 )
 ```
 
-Use `warn(...)` for warning rules. Prefer the shared helpers in
+This is the shape `LicenseRules` uses. To report a finding directly, call
+`results.error(rule, message, location)`.
+
+Use `results.warn(...)` for warning rules. Prefer the shared helpers in
 `validator/rules` (`requireNonBlank`, `requireAbsoluteUri`,
 `EnumConstrainedValueRules`) when a rule has their shape. A rule that relates
 objects across the whole document is a `DocumentRule`, and a rule for one

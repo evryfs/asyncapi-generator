@@ -1,38 +1,62 @@
 # Validator
 
+The validator stage lives in the `validator` package. To add a rule, follow
+[Adding a validation rule](../contributing/adding-validation-rule.md).
+
 ## What it does
 
-The validator applies read-only rules to the linked model that the [parser](parser.md) produced, and reports findings. A finding has a rule, a message, a source location, and a documentation link. Errors stop the load; warnings are returned with the document.
+The validator applies read-only rules to the linked model that the
+[parser](parser.md) produced and reports findings. A finding has a rule, a
+message, a source location, and a documentation link. Errors stop the load;
+warnings are returned with the document.
 
 ## Contract
 
-- **Input:** The linked `AsyncApiDocument`, or a document or fragment loaded for a reference, and the per-load `AsyncApiContext`.
-- **Output:** A `ValidationReport` with the findings in document order.
+- **Input:** the linked `AsyncApiDocument`, or a document or fragment loaded for
+  a reference, and the per-load `AsyncApiContext`.
+- **Output:** a `ValidationReport` with the findings in document order.
 - **Invariants:**
-  - The validator never changes the model. Reference links come from the parser; the validator only reports their problems.
-  - Each object is checked once per run, under the name of the first path that reaches it.
+  - The validator never changes the model. Reference links come from the
+    parser; the validator only reports their problems.
+  - Each object is checked once per run, under the name of the first path that
+    reaches it.
   - Every finding uses the documentation link of its rule.
 
-## Architecture
+## Steps
 
-**`ValidationWalk`** runs one validation. It owns one rule set per kind of object and decides how a member is checked: an inline object by the rules of its kind, a `$ref` by reporting its link and queueing the object it leads to. After the root document has been walked, the walk checks the queued targets that no path reached, naming them `<path> target`.
+1. **Loaded targets.** Each external document and fragment is validated on its
+   own, as the kind of object its reference expects.
+2. **Root document.** The root document is walked in document order. An inline
+   object is checked by the rules of its kind. A `$ref` reports its link
+   problems and queues the object it leads to.
+3. **Unreached targets.** Queued targets that no path reached are checked
+   after the walk.
+4. **Document rules.** Rules that relate objects across the whole document run
+   last, such as root operations using root channels.
 
-**Rule sets** (`ChannelRules`, `MessageRules`, `SchemaRules`, …) implement `ObjectRules<T>`. Each one checks its object and walks its children through the walk, in document order, so findings keep the order of the contract. A rule set never resolves a reference or builds another rule set.
+## Rules
 
-**`ValidationPath`** names the object a finding is about, such as `Channel 'orders' Message 'created'` or `Operation 'send' Trait[0]`. Messages start with the path.
-
-**`ReferenceResolver`** turns a reference's link into findings: unresolved, a cycle, a reference of another category, or a target of the wrong kind.
-
-**Document rules** (`DocumentRule`) check how objects across the whole document relate: root operations must use root channels, and Kafka messages need a schema registry when a Kafka server has none. They run after the walk.
-
-**Protocol binding rules** (`ProtocolBindingRules`) check the bindings of one protocol. `BindingRules` looks them up by protocol; Kafka is the first.
-
-**`ValidationRule`** is the identity of a rule: its stable code, concern, severity, and documentation link. `AAS3-` rules link to their AsyncAPI specification section, `JSONSCHEMA-` rules to their JSON Schema keyword, and `GEN-` and `ADV-` rules to their row in the [rule inventory](../reference/validation-rules.md).
-
-**Loaded targets.** `LoadedTargetValidator` validates each external document and fragment on its own before the root document. A fragment is checked as the kind of object its reference expects and named `External <Kind> '<name>'`.
-
-**Rendering.** `core.diagnostics` turns findings into the messages frontends print, each with a snippet of its source.
+- A rule set checks its object and walks its children through the shared walk,
+  so findings keep document order. It never resolves a reference or builds
+  another rule set.
+- A rule is identified by a stable code, a concern, a severity, and a
+  documentation link. The prefix of the code states the authority: `AAS3-`
+  for the AsyncAPI specification, `JSONSCHEMA-` for JSON Schema, `GEN-` for
+  generator limits, and `ADV-` for advisories. The
+  [rule inventory](../reference/validation-rules.md) lists them all.
+- Messages start with a path that names the object, such as
+  `Channel 'orders' Message 'created'`.
+- Protocol binding rules are looked up by protocol.
 
 ## What it does not do
 
-The validator does not read files, link references, bundle, or decide what a generator can produce for one output; generation compatibility is checked by the generator (see the [validation boundary](../contributing/validation-boundary.md)).
+The validator does not read files, link references, bundle, or decide what a
+generator can produce for one output. Generation compatibility is checked by
+the generator; see the
+[validation boundary](../contributing/validation-boundary.md).
+
+## Tests
+
+Validator tests are under
+`asyncapi-generator-core/src/test/kotlin/dev/banking/asyncapi/generator/core/validator`,
+with fixtures in `asyncapi-generator-core/src/test/resources/validator`.

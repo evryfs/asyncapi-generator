@@ -3,18 +3,21 @@
 This page is for maintainers changing code generation in
 `asyncapi-generator-core`, package
 `dev.banking.asyncapi.generator.core.generator`. The user-level view is
-[How the generation pipeline works](architecture.md).
+[How the generation pipeline works](architecture.md). The generation contexts
+and their packages are listed in the
+[code conventions](../contributing/code-conventions.md#bounded-contexts).
 
 ## Input and entry point
 
 Frontends call `AsyncApiGenerator` in the root package
-`dev.banking.asyncapi.generator.core`: `configure(settings)` checks the
-settings and returns a `ConfiguredGeneration`, which also tells the build
-plugins whether sources or schemas are written and whether `protoc` runs.
-`configure` never touches the file system, so the Gradle plugin can call it
-while it configures. `generate(inputSpec, generation, reportWarnings)` checks
-the output paths on disk, loads, validates and bundles the contract and hands it to `GenerationPipeline`. Every failure reaches the
-frontend as an `AsyncApiGenerationException`.
+`dev.banking.asyncapi.generator.core`: `configure(settings)` checks the settings
+and returns a `ConfiguredGeneration`, which also tells the build plugins whether
+sources or schemas are written and whether `protoc` runs. `configure` never
+touches the file system, so the Gradle plugin can call it while it configures.
+`generate(inputSpec, generation, reportWarnings)` checks the output paths on
+disk, loads, validates and bundles the contract and hands it to
+`GenerationPipeline`. Every failure reaches the frontend as an
+`AsyncApiGenerationException`.
 
 `GenerationPipeline.generate(bundled, configuration)` accepts only a
 `BundledAsyncApiDocument`, which only the bundler can create, and a
@@ -25,154 +28,72 @@ receives a `ProtocProvider` from its frontend; it never decides on its own how
 
 ## Configuration
 
-Package `configuration` turns what a user configured into a
-`GeneratorConfiguration`.
+`GeneratorSettings` mirrors the documented settings one to one and keeps their
+raw values. The CLI, Maven, and Gradle only copy their own syntax into it; none
+of them checks a setting itself.
 
-- `GeneratorSettings` mirrors the documented settings one to one and keeps
-  their raw values. The CLI, Maven and Gradle only copy their own syntax into
-  it; none of them checks a setting itself.
-- `GeneratorConfigurationFactory.create` runs every check and reports each
-  problem under the setting's public name, such as `modelPackage` or
-  `clientConfig.topicParameterProperties`. It throws on the first invalid
-  setting. Two resolvers hold the parts with their own rules:
-  `ClientConfigurationResolver` checks client settings on every execution,
-  including one without `clientPackage`, because builds share them between
-  executions; `SchemaConfigurationResolver` selects the schema artifacts.
-- `GeneratorName` selects a `GeneratorProfile`: source code in a
-  `SourceLanguage`, schemas of a `SchemaType`, or a document in a
-  `DocumentFormat`.
-- `ModelType` knows the language that writes it, or none for native Avro and
-  Protobuf models, and whether it accepts `modelConfig.modelAnnotation`.
-  `SourceLanguage` derives its default and supported model types from it.
-- Valid settings that have no effect, such as shared client settings on an
-  execution without `clientPackage`, become a `ConfigurationWarning` instead
-  of being ignored silently.
+The `configuration` package turns the settings into a typed
+`GeneratorConfiguration`:
+
+- It runs every check and reports each problem under the public name of the
+  setting, such as `modelPackage` or `clientConfig.topicParameterProperties`. It
+  fails at the first invalid setting.
+- Client settings are checked on every execution, including one without
+  `clientPackage`, because builds share them between executions.
+- Valid settings that have no effect become a `ConfigurationWarning` instead of
+  being ignored silently.
 
 ## Stages
 
-1. **Plan** (`plan`). `GenerationPlanner` turns the configuration into an
-   ordered list of `GenerationTask`s: the bundled document, models, Kafka key
-   models, the Spring Kafka client, Avro Projection, native Avro, native
-   Protobuf, and JSON Schema. Each task refers to the configuration value it
-   plans, such as `ClientGeneration` or a `SchemaGeneration`, so a setting is
-   defined once. The planner adds only the order, the source language of the
-   client, and the Kafka key-model task, which a client needs when native Avro
-   or Protobuf models carry the payloads.
-2. **Prepare input** (`catalog`, `normalizer`, `analyzer`, `messaging`, `input`).
-   `GenerationInputFactory` builds the schema catalog, then analyzes channels:
-   - `SchemaCatalogLoader` declares every component schema and every message
-     payload under its generated name (the last pointer segment in PascalCase),
-     plus a model for each object Kafka key. Source models and contract
-     declarations claim names separately, and two different schemas under one
-     name fail with a name collision. A component schema used only in headers
-     gets no source model.
-   - `SchemaNormalizer` flattens `allOf` and projects if/then/else into plain
-     properties.
-   - `SchemaAnalyzer` adds the schemas they reference, infers `type: string`
-     for untyped string enums, promotes inline objects and enums to named
-     schemas (`InlineSchemaAnalyzer`; different inline types under one name
-     fail), and records which unions each schema belongs to.
-   - `ChannelAnalyzer` (`messaging`) reads each channel and its messages into
-     `AnalyzedChannel`s. A message has a source-code name (its `name`, or its
-     key in the channel), a payload (an AsyncAPI schema, a native Avro or
-     Protobuf schema, or none), its headers merged from its traits and itself,
-     and its `KafkaKey`. The Kafka key is analyzed once, with the name of its
-     model when it is an object; the schema catalog declares that model from
-     the same analysis.
-3. **Check compatibility** (`task`). `GenerationTasks` pairs every planned
-   task with the `TaskRenderer` of its type and calls `validate` on each, for
-   example to check that native model packages match the schemas. Then
-   `PayloadFormatChecks` checks that every native payload has an output that
-   handles it. These are target-specific failures; see
-   [Validation boundary](../contributing/validation-boundary.md).
-4. **Render** (`artifact`, `kafka.spring.client` and the format packages).
-   Each task renders `GeneratedArtifact`s in memory, from a
-   `GenerationContext` that prepares the input of stage 2 only when a task
-   first needs it, so a request that only writes documents never analyzes
-   schemas. Nothing is written until every task has rendered. A new task type
-   needs a `GenerationTask` subtype that declares its `outputKinds`, a planner
-   branch, a renderer, and one branch in `GenerationTasks`. A task that renders
-   a kind it does not declare fails, so the declaration stays true; the Maven
-   and Gradle plugins read the plan's `outputKinds` to decide whether the
-   output directory is compiled, packaged as resources, or both.
-5. **Write** (`output`). Every artifact is written under the one output
-   directory at its relative path; its kind, `SOURCE` or `SCHEMA`, says
-   whether the build compiles it or packages it as a resource. Bundled
-   documents go to their own file. `FileSystemGeneratedArtifactWriter` rejects two
-   artifacts with the same destination, stages every file, skips files whose
-   content is unchanged, and replaces the rest atomically where the file
-   system allows. With a `GeneratedOutputManifest` it then removes files the
-   execution no longer generates.
+Generation runs these stages in order. Each hands a complete result to the
+next.
 
-## Language-neutral models
+1. **Plan** (`plan`). The configuration becomes an ordered list of tasks: the
+   bundled document, models, Kafka key models, the Spring Kafka client, Avro
+   Projection, native Avro, native Protobuf, and JSON Schema. Each task refers
+   to the configuration value it plans, so a setting is defined once.
+2. **Prepare input** (`catalog`, `normalizer`, `analyzer`, `messaging`,
+   `input`). The bundled document becomes the input every task shares: the
+   schema catalog, the analyzed schemas, and the analyzed channels and
+   messages. This runs when the first task needs it, so a request that only
+   writes documents never analyzes schemas.
+3. **Check compatibility** (`task`, `input`, and the task's own package). Every
+   task checks that its output can represent the contract, and
+   `PayloadFormatChecks` (in `input`) checks that every native payload has an
+   output that handles it. These are target-specific failures; see the
+   [validation boundary](../contributing/validation-boundary.md). Every check
+   runs before any task renders.
+4. **Render** (`artifact` and the format packages). Each task renders its
+   artifacts in memory. Nothing is written until every task has rendered. A
+   plan that renders nothing fails.
+5. **Write** (`output`). Artifacts are written under the output directory at
+   their relative paths. Bundled documents go to their own file.
 
-Kotlin and Java models are built from one language-neutral source model in
-`sourcemodel`. `ModelDefinitionFactory` turns the analyzed schemas into
-`ModelDefinition`s: `ObjectModel`, `EnumModel`, `UnionModel`, and
-`OpenObjectModel`, with properties typed by `TypeRef` and defaults as typed
-`DefaultValue`s. `ModelTypeMapper` decides the `TypeRef` of each schema once,
-for both languages. A property carries what its schema says about it
-(nullability, description, read-only or write-only `PropertyAccess`, and
-validation `Constraints`), so emitters never read the schema themselves. Each
-emitter rejects a model named like a type its sources use without
-qualification, such as `UUID` or `List`.
+## Rules
 
-Emitters render that model:
-
-- `KotlinModelEmitter` (`kotlin`) renders data classes, enums, sealed
-  interfaces, and type aliases;
-- `JavaModelEmitter` (`java`) renders classes or records, enums, and
-  interfaces.
-
-Each language has one `SourceTarget` in its own package (`KotlinTarget`,
-`JavaTarget`) that gives its model emitter and its Spring Kafka client syntax,
-and `SourceTargets` lists them. Adding a language means adding a
-`SourceLanguage` entry and its target; the settings-level rules of a language,
-such as its default model type, stay in `configuration`.
-
-Decisions that affect the wire format, such as enum constant names and their
-`@JsonProperty` values, property identifiers for invalid names, access
-annotations for `readOnly` and `writeOnly`, and discriminator names, are made
-in the language-neutral model (such as `EnumLiteralNormalizer` in
-`sourcemodel`) or in the `jvm` support package that both emitters use (such as
-`JsonPropertyAccessAnnotationMapper`), so both languages produce the same
-JSON. The `jvm` package also holds what only JVM sources need: imports,
-Jackson and Jakarta Validation annotations, string literal escaping, and KDoc
-and Javadoc comments. An annotation is a `SourceAnnotation`, its type and
-arguments: each emitter writes it with the use-site target its language needs,
-such as `@field:` on Kotlin properties, and imports it by its type. Every
-emitter renders its Mustache templates through one `TemplateRenderer`. The model takes its property identifier and enum
-constant rules from a `SourceNaming`; `JvmNaming` gives Kotlin and Java the
-same rules, so a contract generates the same identifiers in both. When adding
-a feature, put the decision in shared code and only the syntax in the
-emitters.
-
-Spring Kafka clients follow the same split. `SpringKafkaChannelContractFactory`
-(`kafka.spring`) builds a language-neutral contract for each channel, whose
-payloads, keys, and headers are typed by `TypeRef` with the same scalar
-mapping as models; a payload class generated from a native Avro or Protobuf
-schema is a `TypeRef.External`. `SpringKafkaClientViewFactory`
-(`kafka.spring.client`) turns that contract into the consumer and producer
-views, and `SpringKafkaClientEmitter` renders them with the templates of the
-language. The few differences between Kotlin and Java, such as type names,
-nullability, and documentation markup, come from a `SpringKafkaClientSyntax`:
-`KotlinClientSyntax` or `JavaClientSyntax`.
-
-## Schema formats
-
-- `avro`: Avro Projection and native Avro schemas and SpecificRecords
-  (`NativeAvroGenerator`, which compiles SpecificRecords with
-  `SpecificRecordCompiler`). Avro Projection is built from the same
-  `ModelDefinition`s as the Kotlin and Java models, named with `AvroNaming`,
-  which keeps the contract's names; `AvroTypeMapper` maps each `TypeRef` to
-  an `AvroType`. Invalid Avro names fail with `InvalidAvroName`; they are
-  never rewritten.
-- `protobuf`: native Protobuf schemas and `protoc` compilation
-  (`NativeProtobufGenerator`), with `ProtocProvider` implementations for each
-  frontend.
-- `jsonschema`: Draft 7 files (`JsonSchemaGenerator`). One table lists the
-  keywords that hold sub-schemas; both passes over a schema, removing
-  AsyncAPI-only fields and rewriting component references, walk it.
+- **Typed entry.** Generation accepts only a `BundledAsyncApiDocument`, so
+  unbundled or unvalidated documents cannot reach it.
+- **One decision, one place.** Choices that affect the wire format, such as
+  enum constant names, property identifiers, and access annotations, are made
+  once in the language-neutral type model (`sourcemodel`) or in shared JVM
+  support (`jvm`). The Kotlin and Java emitters only choose syntax, so both
+  produce the same JSON. When adding a feature, put the decision in shared code
+  and only the syntax in the emitters.
+- **Declared output kinds.** Every task declares whether it writes `SOURCE` or
+  `SCHEMA` artifacts, and a task that renders another kind fails. The Maven and
+  Gradle plugins read the plan to decide whether the output directory is
+  compiled, packaged as resources, or both.
+- **No partial render.** A rendering failure leaves no earlier artifact in a
+  destination.
+- **Safe write.** The writer rejects two artifacts with the same destination,
+  stages every file, skips files whose content is unchanged, and replaces the
+  rest atomically where the file system allows. With a manifest, it removes
+  files the execution no longer generates and never removes other files.
+- **Names are kept, not repaired.** Invalid Avro names, reserved model names,
+  and schema name collisions fail instead of being rewritten.
+- **Adding a task type** needs a task subtype, a planner branch, a renderer,
+  and one branch in the task dispatch. **Adding a language** needs a
+  `SourceLanguage` entry and its source target.
 
 ## Tests
 

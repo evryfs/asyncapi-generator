@@ -25,16 +25,14 @@ Thank you for your interest in contributing to the AsyncAPI Generator project! W
 - `asyncapi-generator-system-test`: End-to-end scenarios that run every frontend; built only with the `system-test` profile.
 
 ### Code Style
-- We follow standard Kotlin coding conventions.
-- Please ensure your code is formatted correctly before submitting.
+- Follow the [code conventions](docs/contributing/code-conventions.md). ktlint and detekt check the mechanical parts in every build.
+- Format your code before submitting: `mvn ktlint:format`.
 
 ### Testing
-- **Unit Tests:** We heavily rely on unit tests. Please add tests for any new features or bug fixes.
-- **Run Tests:**
-    ```bash
-    mvn test
-    ```
-- **System Tests:** See [Development setup](docs/contributing/development-setup.md) for the fast core loop and the end-to-end system tests.
+- **Core tests stay lean:** one test per behaviour, with no overlapping coverage. Add a test for every new feature or bug fix.
+- **System tests own end-to-end coverage:** the `asyncapi-generator-system-test` module runs every scenario through every frontend and is deliberately generous. Do not change existing scenarios to fix a bug; add a new one.
+- **Plugin modules** (CLI, Maven, Gradle) keep only a few sanity tests.
+- **Run tests:** `mvn test`. [Development setup](docs/contributing/development-setup.md) describes the fast core loop and how to run and add system-test scenarios.
 
 ## How to Contribute
 
@@ -49,6 +47,6 @@ We love new ideas! Open an issue to discuss your proposal before starting implem
 
 ### Submitting Pull Requests
 1.  Create a new branch for your feature or fix: `git checkout -b feature/my-new-feature`
-2.  Commit your changes: `git commit -am 'Add some feature'`
+2.  Commit your changes with a conventional commit message, `<type>: <short lowercase sentence>`, for example `git commit -am 'feat: add a model annotation setting'`.
 3.  Push to the branch: `git push origin feature/my-new-feature`
 4.  Open a Pull Request against the `main` branch.

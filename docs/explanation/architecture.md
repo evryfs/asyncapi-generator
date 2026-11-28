@@ -143,8 +143,11 @@ reported a failure and the configuration or contract input to correct.
 - Rendering owns artifact content; writing owns filesystem destinations and
   stale-file removal.
 
-Maintainers can find the internal structure in
-[Bundler strategy](bundler.md) and [Generator strategy](generator.md).
+Maintainers can find each stage in its own page: the
+[reader contract](../reference/reader-contract.md), the [parser](parser.md)
+and its [contract](../reference/parser-contract.md), the
+[validator](validator.md), the [bundler](bundler.md), and the
+[generator](generator.md).
 
 These boundaries keep public behavior stable without making internal class or
 factory relationships part of the documentation contract.

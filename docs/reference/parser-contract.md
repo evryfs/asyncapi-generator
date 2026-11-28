@@ -1,98 +1,53 @@
 # Parser contract
 
-This reference defines the current file-reading and parser-facing contract in
-`asyncapi-generator-core`.
+This page is the internal contract between parsing and the later stages of
+`asyncapi-generator-core`. It is for maintainers.
 
-## Public file-loading entry point
+The only public API of core is `AsyncApiGenerator` in the package
+`dev.banking.asyncapi.generator.core`, with `GeneratorSettings`,
+`ConfiguredGeneration`, `ProtocProvider`, and `AsyncApiGenerationException` in
+the same package. Frontends and library users see nothing else. Everything on
+this page is `internal` and may change without notice.
 
-```kotlin
-val result = AsyncApiDocumentLoader().load(file)
-val document = result.document
-val warnings = result.warnings
-val renderedWarnings = result.formatWarnings()
-val sourceFiles = result.sourceFiles
-```
+## Loading
 
-Each call creates an isolated `AsyncApiContext`. The loader accepts `.yaml`,
-`.yml`, and `.json` files and runs four steps in order: it parses the root
-document, loads the documents and fragments its references point at, links
-every reference to its target, and validates. Each loaded document and fragment
-is validated on its own first, then the root document. Reader, parser,
-external-reference, and validation errors are thrown; every parse and load
-failure is reported before any validation finding. A
-successful result contains the existing `AsyncApiDocument` domain model and an
-immutable list of validation warnings. Warnings found while validating external
-documents or selected fragments are returned with root warnings, deduplicated
-by rule and source location, and are never logged by parser infrastructure.
-`formatWarnings()` returns an empty string when no warnings exist and otherwise
-renders source-aware snippets.
+`AsyncApiDocumentLoader` (package `loader`) runs the front half of every
+generation. Each call creates its own `AsyncApiContext`, so repeated and
+concurrent calls share no state. It runs four steps in order:
 
-`sourceFiles` is an immutable, deterministic set of canonical `File` values. It
-contains the root document, every loaded external document, and every external
-native Avro or Protobuf schema asset. Canonical files appear once even when
-multiple references or cycles reach them. Build frontends use this set for
-incremental input tracking.
+1. **Read and parse.** `SourceReader` reads the root file (see the
+   [reader contract](reader-contract.md)) and `AsyncApiParser` maps it to an
+   `AsyncApiDocument`.
+2. **Load.** `ExternalReferenceLoader` reads the documents and fragments the
+   references point at.
+3. **Link.** `ReferenceLinker` sets `Reference.model` on every reference.
+4. **Validate.** Each loaded document and fragment is validated on its own,
+   then the root document.
 
-The loader is stateless. Every call owns a new context, tracking, warning
-collector, resource budget, and reader instances. Repeated and concurrent calls
-therefore cannot share parser state.
+Read, parse, and load failures are thrown, and every one of them is reported
+before any validation finding. Validation errors are thrown. Validation
+warnings come back with the result. Warnings found in external documents are
+merged with the root warnings, deduplicated by rule and source location, and
+never logged by the parser.
 
-Bundling and generation are not performed by this API.
+`AsyncApiDocumentLoadResult` holds the document, the warnings, the rendered
+warnings (`formatWarnings()`, empty when there are none), and `sourceFiles`.
+`sourceFiles` is the set of canonical files the load read: the root document,
+every external document, and every external native Avro or Protobuf schema
+asset. Each appears once, even when several references or cycles reach it.
+`AsyncApiGenerator.inputFiles` returns it, and the build plugins use it to
+track inputs.
 
-The loader, load result, domain model, validation findings, source locations,
-and caller-relevant diagnostics and exceptions form the supported API. The
-document tree, concrete readers, cursor types, contexts, tracking, the
-external reference loader, the reference linker, version implementations,
-individual parsers, and individual validators are internal to the core module.
+The loader does not bundle or generate. Bundling and generation take over from
+the load result.
 
-## Reader contract
+## Reader output
 
-Inside the loader, `SourceReader` selects a reader by case-insensitive
-file extension. The registry, its `DocumentSource` overload, and both reader
-implementations are internal; external callers use `AsyncApiDocumentLoader`.
-
-Both readers return an `InputDocument` whose root is a `DocumentNode` and whose
-contents use the same semantic node categories:
-
-These shared types live in the neutral `document` package. Reader
-implementations produce them, while the parser and other source-aware consumers
-depend on them without depending on a concrete YAML or JSON reader.
-
-| Node              | Plain runtime value                                    | Location                                           |
-|-------------------|--------------------------------------------------------|----------------------------------------------------|
-| `DocumentObject`  | `Map<String, Any?>`                                    | Object start; every member also has a key location |
-| `DocumentArray`   | `List<Any?>`                                           | Array start; every element has its own location    |
-| `DocumentString`  | `String`                                               | Scalar token                                       |
-| `DocumentNumber`  | `Int`, `Long`, `BigInteger`, `Double`, or `BigDecimal` | Scalar token                                       |
-| `DocumentBoolean` | `Boolean`                                              | Scalar token                                       |
-| `DocumentNull`    | `null`                                                 | Null token                                         |
-
-Readers reject empty documents, malformed syntax, invalid mapping keys, and
-duplicate keys with `DocumentReadException`. A syntactically valid document may
-have an object, array, scalar, or null root; readers do not apply the AsyncAPI
-requirement that the root be an object.
-
-Document objects always have string member names. JSON enforces this in its
-grammar; YAML mapping keys must resolve as strings and cannot be collections,
-numbers, booleans, or null. Quoted YAML keys such as `"true"` and `"42"` remain
-valid strings. This prevents YAML-only key coercion from producing a document
-tree that could not be represented by equivalent JSON. YAML merge keys are
-rejected rather than being exposed as literal `<<` members; shared members must
-be written explicitly.
-
-YAML custom tags and unsupported node kinds are malformed input.
-Only JSON-compatible numeric spellings are accepted: YAML-only octal forms,
-non-finite numbers, and other YAML numeric representations are rejected rather
-than silently becoming different values. Timestamp-looking values remain
-strings. Plain `yes`, `no`, `on`, and `off` remain strings, while actual
-`true` and `false` tokens become booleans. A UTF-8 BOM is accepted, CRLF input
-retains correct source locations, and additional YAML or JSON documents after
-the root are rejected.
-
-The AsyncAPI parser requires the root cursor to contain an object. Any other
-root produces an `unexpected-value-type` parser diagnostic at the root source
-location. This keeps format syntax errors separate from AsyncAPI structural
-errors.
+The parser consumes the `DocumentNode` tree the reader produced. The node
+types, syntax rules, and limits are in the [reader contract](reader-contract.md).
+The parser requires the root to be an object. Any other root produces an
+`unexpected-value-type` diagnostic at the root location, which keeps format
+syntax errors apart from AsyncAPI structure errors.
 
 ## AsyncAPI specification versions
 
@@ -101,46 +56,17 @@ a string in `major.minor.patch` form with an optional alphanumeric suffix. The
 declared value is preserved in `AsyncApiDocument`, while its major/minor line
 selects an `AsyncApiParserProfile`. Patch releases share the same profile.
 
-The parser recognizes the published 3.0 and 3.1 specification lines but only
-the 3.0 parser profile is currently implemented. Therefore `3.0.x` documents
-are supported, including suffixed values such as `3.0.0-rc1`; `3.1.x` produces
-a diagnostic explaining that the version is known but its parser profile has
-not been implemented. Other version lines are unsupported rather than being
-silently interpreted as 3.0.
+The parser recognizes the published 3.0 and 3.1 specification lines, but only
+the 3.0 parser profile is implemented. So `3.0.x` documents are supported,
+including suffixed values such as `3.0.0-rc1`; `3.1.x` produces a diagnostic
+explaining that the version is known but its parser profile has not been
+implemented. Other version lines are unsupported rather than being silently
+interpreted as 3.0.
 
 Profiles are carried by parser nodes. Complete external AsyncAPI documents
 select their own profile, while raw external fragments inherit the profile of
 the reference that loads them. Version-dependent parsing must use this profile
 instead of comparing the raw `asyncapi` string.
-
-File access failures are normalized as `UnreadableDocument`; Jackson and
-SnakeYAML exceptions do not escape as the top-level failure. Both readers apply
-the same default limits of 20 MiB for UTF-8 input and decoded document length,
-plus a nesting depth of 100. YAML additionally permits at most 50 expanded
-collection aliases. Numeric tokens are limited to 1,000 characters in both
-formats. Size, depth, alias, and numeric-token violations are reported as
-`ResourceLimitExceeded`. An unrecognized SnakeYAML exception is
-`MalformedDocument`, not a resource-limit failure.
-
-`DocumentReadException` exposes structured information independently of its
-message: every subtype has `file`, failures with a known source mark have
-`location`, `DuplicateKey` has `memberName`, `UnsupportedFormat` has `format`,
-and `ResourceLimitExceeded` has `limit` and `maximum`. The original cause is
-retained where a library, decoding, or file-access failure exists.
-
-File input is decoded as strict UTF-8. Malformed byte sequences are rejected as
-`MalformedDocument` rather than being silently replaced before syntax parsing.
-
-YAML presentation details such as quoting and block style do not survive as
-semantic data. Quoted numbers and booleans remain strings. JSON-compatible YAML
-booleans `true` and `false` become booleans; YAML 1.1 words such as `yes`, `no`,
-`on`, and `off` remain strings.
-
-YAML and JSON use the same numeric representation. Integers use `Int` or `Long`
-when in range and `BigInteger` otherwise. Decimals remain `Double` when their
-lexical value survives the conversion exactly; values that would lose decimal
-precision or overflow use `BigDecimal`. This preserves ordinary runtime values
-while preventing format-dependent truncation.
 
 ## Parser cursor API
 
@@ -226,7 +152,7 @@ Every `ParserDiagnostic` exposes:
 Each diagnostic adds the fields of its kind, such as the missing member, the
 expected and actual type of a value, or the reference that cannot be loaded.
 
-Current categories are:
+The categories are:
 
 | Code                                       | Meaning                                                                  |
 |--------------------------------------------|--------------------------------------------------------------------------|
@@ -254,7 +180,7 @@ This distinguishes a component named `A.properties.x` from property `x` below
 component `A`, and distinguishes an object member named `"0"` from array index
 `0`.
 
-Simple names keep the existing display form. Ambiguous names use quoted bracket
+Simple names use plain dot notation. Ambiguous names use quoted bracket
 notation with JSON string escaping. For example:
 
 ```text
@@ -321,24 +247,9 @@ or reference it targets. A link that never reaches a model of the expected kind
 (unresolved, a cycle, or a target of another kind) is reported by the validator,
 which never changes the model.
 
-One loader call applies these additional load-wide defaults:
-
-| Resource | Default maximum |
-| --- | ---: |
-| Distinct canonical source documents | 256 |
-| Unique resolved file-and-pointer targets | 4,096 |
-| Acyclic external-reference depth | 64 |
-| Aggregate canonical source bytes | 64 MiB |
-| One native Avro or Protobuf schema asset | 20 MiB |
-
-Canonical sources and previously processed targets count once. Cycles therefore
-terminate without repeatedly consuming the budget. Native assets count toward
-aggregate bytes and use bounded strict UTF-8 decoding. A limit failure is
-`parser.load-resource-limit-exceeded` and exposes the limit, configured maximum,
-observed value, and source location of the reference that caused the load.
-
-Referenced local files are trusted build input. The loader deliberately has no
-project-root sandbox; adding one requires a separate configuration design.
+One load applies the whole-load limits in the
+[reader contract](reader-contract.md#resource-limits). A limit failure is
+`parser.load-resource-limit-exceeded`.
 
 ## Schema Object behavior
 
@@ -359,11 +270,12 @@ shapes that ordinary AsyncAPI objects do not:
 - Recursive keywords such as `properties`, `items`, `allOf`, `anyOf`, `oneOf`,
   `not`, conditional schemas, and schema-valued dependencies recurse through
   `SchemaParser`.
-- The current domain model represents `items` as one schema. Tuple validation
-  expressed as an array of schemas is not represented in `Schema.items`; the
-  parser retains the original field location in model tracking so
-  `SchemaRules` can report the unsupported form with a source-aware
-  diagnostic.
+- `items` as one schema is `Schema.items`. `items` as an array of schemas
+  (tuple form) is `Schema.tupleItems`. `SchemaParser` fills one or the other.
+  The model, the bundler, and JSON Schema output keep tuple items. Source
+  generation rejects them: `SourceSchemaCompatibilityValidator` in
+  `generator/input` reports tuple-form `items` for the Kotlin and Java output
+  that is asked for, not the validator.
 - Property dependencies are lists of strings; schema dependencies are parsed as
   schemas.
 - `default`, `const`, `examples`, and enum values preserve JSON-compatible plain
@@ -382,7 +294,7 @@ does not switch parser dialects: the selected fragment still follows AsyncAPI
 3.0 Schema Object and JSON Schema Draft 7 behavior, while unrelated surrounding
 content is ignored.
 
-The schema parser constructs model shape. `SchemaRules` remains responsible
+The schema parser constructs model shape. `SchemaRules` is responsible
 for semantic keyword policy and combinations.
 
 ## Extensions and free-form values
@@ -393,13 +305,8 @@ values: `Map<String, Any?>`, `List<Any?>`, `String`, `Number`, `Boolean`, or
 `null`.
 
 Specification extensions are kept on the objects the specification marks as
-extensible (the root document, Info, Contact, License, Server, Server Variable,
-Channel, Parameter, Message, Message Trait, Operation, Operation Trait,
-Operation Reply, Reply Address, Tag, External Documentation, Correlation ID,
-Security Scheme, OAuth Flows, OAuth Flow, Message Example, Components, and
-Schema). `ParserObjectNode.extensions()`
-collects them into the model's `extensions` field, and bundled output writes
-them back.
+extensible. `ParserObjectNode.extensions()` collects them into the model's
+`extensions` field, and bundled output writes them back.
 
 Use `toPlainValue()` only at those boundaries. The returned value has no
 `SourceLocation`, so the containing model and its registered field locations

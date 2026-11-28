@@ -4,8 +4,7 @@ How to build and test the project locally. You need Java 21+ and Maven 3.9+.
 
 ## Fast loop: core
 
-Most work happens in `asyncapi-generator-core`. Its unit tests run in about
-twenty seconds:
+Most work happens in `asyncapi-generator-core`. Run its unit tests alone:
 
 ```bash
 mvn test -pl asyncapi-generator-core
