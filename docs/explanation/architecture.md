@@ -38,9 +38,7 @@ locations for objects, members, arrays, and scalar values. Syntax checks and
 safety limits belong here, before AsyncAPI meaning is applied.
 
 Malformed syntax, unsupported extensions, unreadable files, duplicate keys,
-recursive YAML aliases, and resource-limit violations stop the pipeline. See
-[Use the core library](../how-to/load-asyncapi-document.md) for the public
-API.
+recursive YAML aliases, and resource-limit violations stop the pipeline.
 
 ## Parse and load local references
 
