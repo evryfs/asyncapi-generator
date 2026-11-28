@@ -129,10 +129,9 @@ as follows in every frontend:
   `clientConfig is required when clientPackage is configured`.
 - `clientPackage` without `modelPackage` fails with
   `modelPackage is required when clientPackage is configured`.
-- Client settings on an execution without `clientPackage` are ignored, and the
-  frontend prints the `unused-client-config` warning described in
-  [Configuration warnings](#configuration-warnings). Invalid client
-  settings, such as an unsupported `clientType`, still fail.
+- Client settings on an execution without `clientPackage` are ignored with the
+  `unused-client-config` warning (see [Configuration warnings](#configuration-warnings)).
+  Invalid client settings, such as an unsupported `clientType`, still fail.
 
 Gradle accepts `clientConfig` only directly under `asyncApiGenerator`, where it
 is shared by every execution. Maven accepts `clientConfig` in an execution or
@@ -202,6 +201,14 @@ id in `suppressedWarnings`. An unknown id fails with
 |------------------------|---------------------------------------------------------------------------------------------------|
 | `unused-client-config` | Client settings reach an execution that does not set `clientPackage`, so no client is generated. |
 
+`unused-client-config` applies to every frontend:
+
+- Maven: `clientConfig` in the plugin-level `<configuration>` reaches every
+  execution, including those without `clientPackage`.
+- Gradle: the shared `clientConfig` block reaches every execution. An empty
+  `clientConfig {}` block counts as absent.
+- CLI: any client flag, such as `--client-type`, without `--client-package`.
+
 Where to list ids:
 
 - Maven: `<suppressedWarnings><warning>ID</warning></suppressedWarnings>` in an
@@ -225,6 +232,15 @@ separate file path and is not implicitly placed below `outputDirectory`.
 | Maven    | `${project.build.directory}/generated-sources/asyncapi` (normally `target/generated-sources/asyncapi`) | Each plugin execution uses its resolved directory for generated source and schema resources.                                            |
 | Gradle   | `build/generated/asyncapi/<execution-name>`                                                            | Each named execution has its own directory. Generated JVM source and schema resources are registered with the project by artifact type. |
 | CLI      | `./generated/asyncapi`                                                                                 | The CLI writes source and schema files below this directory but does not configure a build tool's source or resource sets.              |
+
+Two path rules are checked when generation starts, before the contract is
+read:
+
+- An existing `outputDirectory` must be a directory.
+- `outputFile` must not be a directory.
+
+A violation fails as an invalid setting (`outputDirectory must be a directory:
+<path>` or `outputFile must be a file: <path>`).
 
 For frontend syntax and build-tool setup, see the [Maven how-to](../how-to/maven.md),
 [Gradle how-to](../how-to/gradle.md), and [CLI how-to](../how-to/cli.md).
@@ -269,6 +285,11 @@ is resolved only by executions that generate native Protobuf models.
 | Gradle   | The `asyncApiProtoc` configuration, resolved from the project's `repositories`.                                                                                                            | `protocExecutable` on `asyncApiGenerator`.                                                |
 | CLI      | The local Maven repository (`~/.m2/repository`, or the `maven.repo.local` system property); otherwise downloaded from Maven Central with SHA-1 verification, using the JVM proxy settings. | `--protoc PATH`.                                                                          |
 
+With the default resolution, Gradle needs a repository that provides the
+artifact, such as `mavenCentral()`, in the project's `repositories`. The
+default is never resolved when the build has no native Protobuf model
+execution.
+
 An override must point to an existing executable file. Use a `protoc` release
 that matches the Protobuf `3.25.x` Java runtime of the generated messages.
 
@@ -306,7 +327,7 @@ or `clientConfig.topicParameterProperties`.
 | Missing or unsupported `generatorName`         | Required. Accepted values are exactly those in [Generator profiles](#generator-profiles). Unsupported values are reported with the complete supported-value list.                                                                      |
 | Missing or invalid `inputSpec`                 | Must identify a readable file. A missing file is reported before any other configuration problem: Maven and Gradle print `Input document does not exist: <path>`; the CLI rejects `--input-spec` with a usage error naming the file. |
 | No activated output                            | Fails with `No generator output is configured`; configure `modelPackage`, `clientPackage` with `clientConfig`, `schemaPackage` with a schema profile, or `outputFile`.                                                                 |
-| Invalid output paths                           | An existing `outputDirectory` must be a directory. `outputFile` must not be a directory.                                                                                                                                               |
+| Invalid output paths                           | See [Output directories](#output-directories). |
 | Schema profile without `schemaPackage`         | `schemaPackage` is required for `avro-schema`, `protobuf-schema`, and `json-schema`. Model and client configuration are rejected for these profiles.                                                                                   |
 | Document profile without `outputFile`          | `outputFile` is required for `asyncapi-yaml` and `asyncapi-json`. Model, client, and schema configuration are rejected.                                                                                                                |
 | `schemaPackage` with a regular source model    | Rejected. On source profiles it is supported only with `avro-specific-record` or `protobuf-message`.                                                                                                                                   |
@@ -314,18 +335,22 @@ or `clientConfig.topicParameterProperties`.
 | `modelConfig` without `modelPackage`           | Fails with `modelPackage is required when modelConfig is configured`. `modelPackage` alone is valid and selects the profile default.                                                                                                   |
 | Unsupported or incompatible `modelType`        | Accepted values are exactly those in [Model types](#model-types). A valid value from the other source profile is rejected with the supported values for the selected `generatorName`.                                                  |
 | Invalid `modelAnnotation`                      | Must be a fully qualified type name and requires `modelPackage`. It is supported only for `kotlin-data-class`, `java-class`, and `java-record`.                                                                                        |
-| Native Avro model package mismatch             | For `avro-specific-record`, every native Avro payload must declare a `namespace` equal to `modelPackage`; the generator cannot override the SpecificRecord package.                                                                    |
-| Native Protobuf model package mismatch         | For `protobuf-message`, `modelPackage` must equal `option java_package`, or the Protobuf `package` when that option is absent. Model generation also requires `option java_multiple_files = true`.                                     |
+| Native Avro model package mismatch             | `modelPackage` must equal the Avro `namespace`; see [Native Avro and Protobuf models](#native-avro-and-protobuf-models). |
+| Native Protobuf model package mismatch         | `modelPackage` must match the proto package; see [Native Avro and Protobuf models](#native-avro-and-protobuf-models). |
 | `clientPackage` without client settings        | Fails with `clientConfig is required when clientPackage is configured`. Maven needs the `clientConfig` element, Gradle the shared `clientConfig` block, and the CLI the client flags.                                                  |
 | `clientPackage` without `modelPackage`         | Fails with `modelPackage is required when clientPackage is configured`.                                                                                                                                                                |
 | Invalid client settings                        | Any `clientType` other than `spring-kafka` or `clientContract` other than `interface` fails, even on an execution without `clientPackage`. Omitted, both take those values.                                                            |
-| Client settings without `clientPackage`        | Not an error. The settings are ignored and the `unused-client-config` warning is printed unless suppressed.                                                                                                                            |
+| Client settings without `clientPackage`        | Not an error. The settings are ignored and the `unused-client-config` warning is printed unless suppressed; see [Configuration warnings](#configuration-warnings). |
 | Unknown `suppressedWarnings` id                | Fails with `Invalid suppressedWarnings '<id>'` and the supported ids.                                                                                                                                                                  |
 | Both producer and consumer disabled            | Rejected: Spring Kafka client generation requires at least one enabled contract.                                                                                                                                                       |
 | Invalid additional producer payload            | `clientConfig.producer.additionalPayloadTypes` accepts only `byte-array` and `string`. Duplicates are removed.                                                                                                                         |
 | Invalid topic property mapping                 | Parameter names and property names must be non-empty. Property names cannot contain whitespace or `$`, `{`, or `}` placeholder syntax.                                                                                                 |
 | Invalid validation annotation                  | `clientConfig.validationAnnotations.clientContract` and `.payloadParameter` must be fully qualified type names.                                                                                                                        |
 | Valid plan with no resulting artifacts         | Aggregate generation fails with `Generation completed without producing any artifacts.` No output directories or partial files are committed.                                                                                          |
+
+These are configuration errors. Failures caused by the contract content, even
+when the contract is valid AsyncAPI, are listed in
+[Generation compatibility errors](supported-capabilities.md#generation-compatibility-errors).
 
 ### Accepted finite values
 
@@ -389,9 +414,7 @@ execution configuration specialize them.
 
 Gradle places `modelConfig` and package fields on each named execution, but
 places `clientConfig` and `protocExecutable` directly under
-`asyncApiGenerator` and shares them across all executions. Executions without
-`clientPackage` ignore the shared `clientConfig` and print the
-`unused-client-config` warning unless it is suppressed. Each execution still
+`asyncApiGenerator` and shares them across all executions. Each execution still
 maps to a distinct generation request.
 
 The CLI has no named-execution, shared-configuration, `modelConfig`, or
@@ -399,82 +422,12 @@ The CLI has no named-execution, shared-configuration, `modelConfig`, or
 request per invocation. Repeatable additional-payload and topic-property flags
 assemble the corresponding list and map.
 
-## Equivalent Spring Kafka scenario
+## Complete setups
 
-The following configurations describe the same request: Kotlin data-class
-models in `com.example.model` and Spring Kafka producer and consumer interfaces
-in `com.example.client`. The model type and producer/consumer settings are
-omitted so their Kotlin and enabled defaults apply. Each frontend uses its own
-default `outputDirectory`.
+Each frontend how-to has a complete, copyable setup:
 
-Replace `VERSION` with the published version shown on the
-[Maven plugin artifact page](https://central.sonatype.com/artifact/dev.banking.asyncapi.generator/asyncapi-generator-maven-plugin)
-for Maven or the
-[Gradle plugin release page](https://plugins.gradle.org/plugin/dev.banking.asyncapi.generator)
-for Gradle.
-
-### Maven
-
-```xml
-<plugin>
-    <groupId>dev.banking.asyncapi.generator</groupId>
-    <artifactId>asyncapi-generator-maven-plugin</artifactId>
-    <version>VERSION</version>
-    <executions>
-        <execution>
-            <id>generate-client</id>
-            <goals>
-                <goal>generate</goal>
-            </goals>
-            <configuration>
-                <generatorName>kotlin</generatorName>
-                <inputSpec>${project.basedir}/src/main/resources/asyncapi.yaml</inputSpec>
-                <modelPackage>com.example.model</modelPackage>
-                <clientPackage>com.example.client</clientPackage>
-                <clientConfig>
-                    <clientType>spring-kafka</clientType>
-                    <clientContract>interface</clientContract>
-                </clientConfig>
-            </configuration>
-        </execution>
-    </executions>
-</plugin>
-```
-
-### Gradle Kotlin DSL
-
-```kotlin
-plugins {
-    id("dev.banking.asyncapi.generator") version "VERSION"
-}
-
-asyncApiGenerator {
-    clientConfig {
-        clientType.set("spring-kafka")
-        clientContract.set("interface")
-    }
-    executions {
-        register("client") {
-            generatorName.set("kotlin")
-            inputSpec.set(file("src/main/resources/asyncapi.yaml"))
-            modelPackage.set("com.example.model")
-            clientPackage.set("com.example.client")
-        }
-    }
-}
-```
-
-### CLI
-
-```sh
-asyncapi-generator \
-  --input-spec src/main/resources/asyncapi.yaml \
-  --generator-name kotlin \
-  --model-package com.example.model \
-  --client-package com.example.client \
-  --client-type spring-kafka \
-  --client-contract interface
-```
-
-For complete frontend setup and commands, see the [Maven how-to](../how-to/maven.md),
-[Gradle how-to](../how-to/gradle.md), and [CLI how-to](../how-to/cli.md).
+- [Maven](../how-to/maven.md)
+- [Gradle](../how-to/gradle.md)
+- [CLI](../how-to/cli.md)
+- [Generate Spring Kafka clients](../how-to/generate-spring-kafka-clients.md),
+  the same Kotlin models and producer and consumer interfaces in every frontend.

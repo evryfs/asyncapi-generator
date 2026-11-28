@@ -17,7 +17,7 @@ The project supports maintainable JVM generation workflows from one contract:
 - bundled YAML or JSON documents for supported multi-file contracts.
 
 The [supported capabilities](../reference/supported-capabilities.md) reference
-defines the current input, result, and limitations of each workflow. Complete
+defines the input, result, and limitations of each workflow. Complete
 fixture-backed artifacts are linked from
 [generated output examples](../reference/generated-output-examples.md).
 
@@ -37,6 +37,16 @@ Generated interfaces and models are integration artifacts, not application
 runtime configuration. The project does not configure brokers, serializers,
 Spring beans, listener containers, consumer groups, retries, transactions, or
 deployment infrastructure.
+
+### Non-goals
+
+- Complete AsyncAPI or JSON Schema coverage. The project supports the
+  documented workflows and fails explicitly when a requested output cannot
+  represent a valid parsed contract safely.
+- Remote reference retrieval, and automatic support for new AsyncAPI
+  specification versions.
+- Replacing the Avro, Protobuf, JSON, validation, or Spring Kafka runtimes
+  that generated application code needs.
 
 ## Relationship to AsyncAPI
 
