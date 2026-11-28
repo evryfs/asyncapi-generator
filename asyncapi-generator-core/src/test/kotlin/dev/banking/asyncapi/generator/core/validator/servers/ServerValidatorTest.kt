@@ -15,7 +15,7 @@ import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.SERVER
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.SERVER_VARIABLE_UNDEFINED
 import dev.banking.asyncapi.generator.core.validator.AbstractValidatorTest
 import dev.banking.asyncapi.generator.core.validator.AsyncApiValidator
-import dev.banking.asyncapi.generator.core.validator.util.ValidationCollector
+import dev.banking.asyncapi.generator.core.validator.walk.ValidationCollector
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationPath
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationWalk
 import org.junit.jupiter.api.Test

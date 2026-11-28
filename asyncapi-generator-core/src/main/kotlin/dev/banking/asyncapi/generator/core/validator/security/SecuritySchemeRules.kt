@@ -10,9 +10,9 @@ import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.SECURI
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.SECURITY_SCHEME_REQUIRED
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.SECURITY_TYPE_REQUIRED
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.SECURITY_TYPE_VALUE
-import dev.banking.asyncapi.generator.core.validator.util.ValidationCollector
-import dev.banking.asyncapi.generator.core.validator.util.ValidationFormats
+import dev.banking.asyncapi.generator.core.validator.rules.ValidationFormats
 import dev.banking.asyncapi.generator.core.validator.walk.ObjectRules
+import dev.banking.asyncapi.generator.core.validator.walk.ValidationCollector
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationPath
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationWalk
 

@@ -20,7 +20,7 @@ import dev.banking.asyncapi.generator.core.model.references.ReferenceCategoryKey
 import dev.banking.asyncapi.generator.core.model.references.ReferenceCategoryKey.TAG
 import dev.banking.asyncapi.generator.core.model.references.ReferenceOr
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.COMPONENT_NAME_FORMAT
-import dev.banking.asyncapi.generator.core.validator.util.ValidationFormats
+import dev.banking.asyncapi.generator.core.validator.rules.ValidationFormats
 import dev.banking.asyncapi.generator.core.validator.walk.ObjectRules
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationPath
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationWalk

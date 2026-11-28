@@ -5,8 +5,8 @@ import dev.banking.asyncapi.generator.core.model.servers.ServerVariable
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.SERVER_VARIABLE_DEFAULT_ENUM
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.SERVER_VARIABLE_ENUM_UNIQUE
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.SERVER_VARIABLE_EXAMPLES_ENUM
-import dev.banking.asyncapi.generator.core.validator.util.EnumConstrainedValue
-import dev.banking.asyncapi.generator.core.validator.util.EnumConstrainedValueRules
+import dev.banking.asyncapi.generator.core.validator.rules.EnumConstrainedValue
+import dev.banking.asyncapi.generator.core.validator.rules.EnumConstrainedValueRules
 import dev.banking.asyncapi.generator.core.validator.walk.ObjectRules
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationPath
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationWalk

@@ -1,4 +1,4 @@
-package dev.banking.asyncapi.generator.core.validator.util
+package dev.banking.asyncapi.generator.core.validator.rules
 
 import com.fasterxml.jackson.core.JsonPointer
 import jakarta.activation.MimeType

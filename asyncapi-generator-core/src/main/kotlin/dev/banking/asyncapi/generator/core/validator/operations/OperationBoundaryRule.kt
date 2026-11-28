@@ -12,7 +12,7 @@ import dev.banking.asyncapi.generator.core.model.references.Reference
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.OPERATION_CHANNEL_SCOPE
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.REPLY_CHANNEL_SCOPE
 import dev.banking.asyncapi.generator.core.validator.DocumentRule
-import dev.banking.asyncapi.generator.core.validator.util.ValidationCollector
+import dev.banking.asyncapi.generator.core.validator.walk.ValidationCollector
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationPath
 
 /**

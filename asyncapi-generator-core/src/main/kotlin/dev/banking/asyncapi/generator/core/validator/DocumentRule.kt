@@ -1,7 +1,7 @@
 package dev.banking.asyncapi.generator.core.validator
 
 import dev.banking.asyncapi.generator.core.model.asyncapi.AsyncApiDocument
-import dev.banking.asyncapi.generator.core.validator.util.ValidationCollector
+import dev.banking.asyncapi.generator.core.validator.walk.ValidationCollector
 
 /** A rule about how objects of a whole document relate, checked after every object has been checked. */
 internal fun interface DocumentRule {

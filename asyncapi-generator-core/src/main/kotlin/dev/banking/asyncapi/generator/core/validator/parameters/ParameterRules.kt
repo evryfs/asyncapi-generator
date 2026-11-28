@@ -8,9 +8,9 @@ import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.PARAME
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.PARAMETER_EXAMPLES_ENUM
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.PARAMETER_LOCATION
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.PARAMETER_NAME_FORMAT
-import dev.banking.asyncapi.generator.core.validator.util.EnumConstrainedValue
-import dev.banking.asyncapi.generator.core.validator.util.EnumConstrainedValueRules
-import dev.banking.asyncapi.generator.core.validator.util.ValidationFormats
+import dev.banking.asyncapi.generator.core.validator.rules.EnumConstrainedValue
+import dev.banking.asyncapi.generator.core.validator.rules.EnumConstrainedValueRules
+import dev.banking.asyncapi.generator.core.validator.rules.ValidationFormats
 import dev.banking.asyncapi.generator.core.validator.walk.ObjectRules
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationPath
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationWalk

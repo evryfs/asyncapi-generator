@@ -10,8 +10,8 @@ import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.SERVER
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.SERVER_NAME_FORMAT
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.SERVER_PROTOCOL_REQUIRED
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.SERVER_VARIABLE_UNDEFINED
-import dev.banking.asyncapi.generator.core.validator.util.ValidationFormats
-import dev.banking.asyncapi.generator.core.validator.util.requireNonBlank
+import dev.banking.asyncapi.generator.core.validator.rules.ValidationFormats
+import dev.banking.asyncapi.generator.core.validator.rules.requireNonBlank
 import dev.banking.asyncapi.generator.core.validator.walk.ObjectRules
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationPath
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationWalk

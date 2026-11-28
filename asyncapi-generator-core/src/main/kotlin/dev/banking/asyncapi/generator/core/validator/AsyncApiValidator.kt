@@ -13,9 +13,9 @@ import dev.banking.asyncapi.generator.core.validator.bindings.KafkaSchemaRegistr
 import dev.banking.asyncapi.generator.core.validator.components.ComponentRules
 import dev.banking.asyncapi.generator.core.validator.info.InfoRules
 import dev.banking.asyncapi.generator.core.validator.operations.OperationBoundaryRule
+import dev.banking.asyncapi.generator.core.validator.rules.ValidationFormats
 import dev.banking.asyncapi.generator.core.validator.servers.ServerRules
-import dev.banking.asyncapi.generator.core.validator.util.ValidationCollector
-import dev.banking.asyncapi.generator.core.validator.util.ValidationFormats
+import dev.banking.asyncapi.generator.core.validator.walk.ValidationCollector
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationPath
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationWalk
 

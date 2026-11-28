@@ -3,7 +3,7 @@ package dev.banking.asyncapi.generator.core.validator.tags
 import dev.banking.asyncapi.generator.core.context.AsyncApiContext
 import dev.banking.asyncapi.generator.core.model.tags.Tag
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.TAG_NAME_REQUIRED
-import dev.banking.asyncapi.generator.core.validator.util.requireNonBlank
+import dev.banking.asyncapi.generator.core.validator.rules.requireNonBlank
 import dev.banking.asyncapi.generator.core.validator.walk.ObjectRules
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationPath
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationWalk
