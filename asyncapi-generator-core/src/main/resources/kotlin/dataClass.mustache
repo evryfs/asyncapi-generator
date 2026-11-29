@@ -1,39 +1,46 @@
 package {{packageName}}
+{{#hasImports}}
 
 {{#imports}}
 import {{.}}
 {{/imports}}
+{{/hasImports}}
 
+{{#hasDoc}}
 /**
 {{#classDocLines}}
  * {{{.}}}
 {{/classDocLines}}
-{{^classDocLines}}
- * {{className}} model
-{{/classDocLines}}
+{{#hasClassDoc}}
+{{#hasDocumentedFields}}
  *
+{{/hasDocumentedFields}}
+{{/hasClassDoc}}
 {{#fields}}
- * @param [{{name}}]{{#docFirstLine}} {{{docFirstLine}}}{{/docFirstLine}}
+{{#docFirstLine}}
+ * @param [{{name}}] {{{.}}}
 {{#docTailLines}}
  *   {{{.}}}
 {{/docTailLines}}
- *
+{{/docFirstLine}}
 {{/fields}}
  */
+{{/hasDoc}}
 {{#classAnnotations}}
 {{{.}}}
 {{/classAnnotations}}
 {{#hasFields}}
 data class {{className}}(
 {{#fields}}
-
 {{#annotations}}
     {{{.}}}
 {{/annotations}}
     val {{name}}: {{{type}}}{{#nullable}}?{{/nullable}}{{#defaultValue}} = {{{defaultValue}}}{{/defaultValue}}{{^defaultValue}}{{#nullable}} = null{{/nullable}}{{/defaultValue}}{{^last}},{{/last}}
+{{^last}}
+
+{{/last}}
 {{/fields}}
-){{implementsClause}} {
-}
+){{implementsClause}}
 {{/hasFields}}
 {{^hasFields}}
 class {{className}}{{implementsClause}} {

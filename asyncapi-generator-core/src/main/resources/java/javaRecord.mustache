@@ -4,17 +4,26 @@ package {{packageName}};
 import {{.}};
 {{/imports}}
 
+{{#hasDoc}}
 /**
 {{#classDocLines}}
  * {{{.}}}
 {{/classDocLines}}
+{{#hasClassDoc}}
+{{#hasDocumentedFields}}
+ *
+{{/hasDocumentedFields}}
+{{/hasClassDoc}}
 {{#fields}}
- * @param {{name}}{{#docFirstLine}} {{{.}}}{{/docFirstLine}}
+{{#docFirstLine}}
+ * @param {{name}} {{{.}}}
 {{#docTailLines}}
  *        {{{.}}}
 {{/docTailLines}}
+{{/docFirstLine}}
 {{/fields}}
  */
+{{/hasDoc}}
 {{#classAnnotations}}
 {{{.}}}
 {{/classAnnotations}}
@@ -25,5 +34,4 @@ public record {{className}}{{#hasFields}}(
     {{/annotations}}
     {{{type}}} {{name}}{{componentSeparator}}{{{componentSpacer}}}
 {{/fields}}
-){{/hasFields}}{{^hasFields}}(){{/hasFields}}{{implementsClause}} {
-}
+){{/hasFields}}{{^hasFields}}(){{/hasFields}}{{implementsClause}} {}

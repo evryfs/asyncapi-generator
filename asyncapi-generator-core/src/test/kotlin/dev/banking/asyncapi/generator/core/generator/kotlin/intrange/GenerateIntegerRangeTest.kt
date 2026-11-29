@@ -18,7 +18,6 @@ internal class GenerateIntegerRangeTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class IntegerRangesType(
-
                 @field:Min(0L)
                 @field:Max(100000L)
                 val smallCounter: Int,
@@ -32,8 +31,7 @@ internal class GenerateIntegerRangeTest : AbstractKotlinGeneratorClass() {
                 val boundedWithoutFormat: Int? = null,
 
                 val unboundedInteger: Int? = null
-            ) {
-            }
+            )
             """.trimIndent()
         assertEquals(expected, dataClass)
     }

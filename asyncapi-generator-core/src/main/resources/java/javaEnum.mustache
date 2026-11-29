@@ -4,11 +4,14 @@ package {{packageName}};
 import com.fasterxml.jackson.annotation.JsonProperty;
 {{/hasJsonValues}}
 import java.io.Serializable;
+
+{{#hasDescription}}
 /**
 {{#description}}
  * {{{.}}}
 {{/description}}
  */
+{{/hasDescription}}
 public enum {{name}} implements Serializable {
     {{#values}}
     {{#jsonValue}}

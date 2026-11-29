@@ -18,7 +18,6 @@ internal class GenerateComplexOrderTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class OrderLineType(
-
                 @field:Size(min = 1, max = 50)
                 val productCode: String,
 
@@ -28,8 +27,7 @@ internal class GenerateComplexOrderTest : AbstractKotlinGeneratorClass() {
 
                 @field:DecimalMin(value = "0", inclusive = false)
                 val unitPrice: BigDecimal
-            ) {
-            }
+            )
             """.trimIndent()
         assertEquals(expected, dataClass)
     }
@@ -46,7 +44,6 @@ internal class GenerateComplexOrderTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class ComplexOrderPayloadType(
-
                 val attributes: List<String>? = null,
 
                 @field:Valid
@@ -71,8 +68,7 @@ internal class GenerateComplexOrderTest : AbstractKotlinGeneratorClass() {
 
                 @field:Size(max = 2000)
                 val notes: String? = null
-            ) {
-            }
+            )
             """.trimIndent()
         assertEquals(expected, dataClass)
     }
@@ -90,7 +86,6 @@ internal class GenerateComplexOrderTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class CustomerWithContacts(
-
                 val customerId: UUID,
 
                 @field:Size(max = 140)
@@ -100,8 +95,7 @@ internal class GenerateComplexOrderTest : AbstractKotlinGeneratorClass() {
 
                 @field:Valid
                 val contactPoints: List<ContactPointType>
-            ) {
-            }
+            )
             """.trimIndent()
 
         assertEquals(expected, dataClass)

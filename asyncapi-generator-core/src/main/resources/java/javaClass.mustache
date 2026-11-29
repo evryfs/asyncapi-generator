@@ -4,11 +4,13 @@ package {{packageName}};
 import {{.}};
 {{/imports}}
 
+{{#hasClassDoc}}
 /**
 {{#classDocLines}}
  * {{{.}}}
 {{/classDocLines}}
  */
+{{/hasClassDoc}}
 {{#classAnnotations}}
 {{{.}}}
 {{/classAnnotations}}

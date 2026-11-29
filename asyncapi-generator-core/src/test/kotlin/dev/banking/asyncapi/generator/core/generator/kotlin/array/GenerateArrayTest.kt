@@ -18,7 +18,6 @@ internal class GenerateArrayTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class ContactPointType(
-
                 @field:Size(min = 3, max = 20)
                 val type: String,
 
@@ -26,8 +25,7 @@ internal class GenerateArrayTest : AbstractKotlinGeneratorClass() {
                 val value: String,
 
                 val preferred: Boolean? = null
-            ) {
-            }
+            )
             """.trimIndent()
         assertEquals(expected, dataClass)
     }
@@ -44,7 +42,6 @@ internal class GenerateArrayTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class CustomerWithContacts(
-
                 val customerId: UUID,
 
                 @field:Size(max = 140)
@@ -54,8 +51,7 @@ internal class GenerateArrayTest : AbstractKotlinGeneratorClass() {
 
                 @field:Valid
                 val contactPoints: List<ContactPointType>
-            ) {
-            }
+            )
             """.trimIndent()
         assertEquals(expected, dataClass)
     }
@@ -95,10 +91,8 @@ internal class GenerateArrayTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class ObjectWithArrayOfEnums(
-
                 val priorities: List<Priorities>? = null
-            ) {
-            }
+            )
             """.trimIndent()
 
         assertEquals(expected, dataClass)

@@ -18,7 +18,6 @@ internal class GenerateTransactionTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class SimpleTransactionType(
-
                 val transactionId: UUID,
 
                 @field:DecimalMin(value = "-1000000000", inclusive = true)
@@ -37,8 +36,7 @@ internal class GenerateTransactionTest : AbstractKotlinGeneratorClass() {
 
                 @field:Size(max = 200)
                 val description: String? = null
-            ) {
-            }
+            )
             """.trimIndent()
         assertEquals(expected, dataClass)
     }

@@ -13,6 +13,7 @@ import java.util.UUID;
 
 /**
  * A very small transaction object used to validate primitive mappings and basic constraints in the Kotlin generator.
+ *
  * @param transactionId Globally unique identifier for this transaction.
  * @param amount Monetary amount of this transaction.
  * @param currency ISO-4217 currency code.
@@ -46,5 +47,4 @@ public record SimpleTransactionType(
 
     @Size(max = 200)
     String description
-) implements Serializable {
-}
+) implements Serializable {}

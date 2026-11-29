@@ -19,14 +19,12 @@ internal class GenerateInlineMessagePayloadTest : AbstractKotlinGeneratorClass()
         val expected =
             """
             data class UserSignupPayload(
-
                 @field:Valid
                 val user: UserCreate? = null,
 
                 @field:Valid
                 val signup: Signup? = null
-            ) {
-            }
+            )
             """.trimIndent()
 
         assertEquals(expected, dataClass)

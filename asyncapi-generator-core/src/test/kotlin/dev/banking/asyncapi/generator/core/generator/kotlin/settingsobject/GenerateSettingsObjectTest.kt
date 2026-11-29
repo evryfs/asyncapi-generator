@@ -18,7 +18,6 @@ internal class GenerateSettingsObjectTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class SettingsObjectType(
-
                 val mode: Mode,
 
                 @field:Min(0L)
@@ -26,8 +25,7 @@ internal class GenerateSettingsObjectTest : AbstractKotlinGeneratorClass() {
                 val retryLimit: Int? = null,
 
                 val extraSettings: Map<String, Any>? = null
-            ) {
-            }
+            )
             """.trimIndent()
         assertEquals(expected, dataClass)
     }

@@ -18,7 +18,6 @@ internal class GenerateMoneyAmountTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class MoneyAmountType(
-
                 @field:Size(min = 3, max = 3)
                 @field:Pattern(regexp = "[A-Z]{3}")
                 val currency: String,
@@ -26,8 +25,7 @@ internal class GenerateMoneyAmountTest : AbstractKotlinGeneratorClass() {
                 @field:DecimalMin(value = "-1000000000000", inclusive = false)
                 @field:DecimalMax(value = "1000000000000", inclusive = false)
                 val value: BigDecimal
-            ) {
-            }
+            )
             """.trimIndent()
         assertEquals(expected, dataClass)
     }

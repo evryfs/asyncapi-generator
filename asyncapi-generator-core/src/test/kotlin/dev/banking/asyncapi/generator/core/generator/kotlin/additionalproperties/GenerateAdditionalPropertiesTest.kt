@@ -19,15 +19,13 @@ internal class GenerateAdditionalPropertiesTest : AbstractKotlinGeneratorClass()
         val expected =
             """
             data class ContainerObject(
-
                 val stringTags: Map<String, String>? = null,
 
                 val anyTags: Map<String, Any>? = null,
 
                 @field:Valid
                 val itemMap: Map<String, SomeItem>? = null
-            ) {
-            }
+            )
             """.trimIndent()
 
         assertEquals(expected, dataClass)

@@ -19,7 +19,6 @@ internal class GenerateNullableTypesTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class NullableObject(
-
                 val requiredString: String,
 
                 val optionalString: String? = null,
@@ -31,8 +30,7 @@ internal class GenerateNullableTypesTest : AbstractKotlinGeneratorClass() {
                 val integerOrNull: Int? = null,
 
                 val booleanOrNull: Boolean? = null
-            ) {
-            }
+            )
             """.trimIndent()
 
         assertEquals(expected, dataClass)

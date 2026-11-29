@@ -18,13 +18,11 @@ internal class GenerateAllOfTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class BaseAccount(
-
                 @field:Size(min = 4, max = 35)
                 val accountId: String,
 
                 val active: Boolean? = null
-            ) {
-            }
+            )
             """.trimIndent()
         assertEquals(expected, dataClass)
     }
@@ -41,7 +39,6 @@ internal class GenerateAllOfTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class ExtendedAccount(
-
                 @field:DecimalMin(value = "0", inclusive = true)
                 val overdraftLimit: BigDecimal? = null,
 
@@ -51,8 +48,7 @@ internal class GenerateAllOfTest : AbstractKotlinGeneratorClass() {
                 val accountId: String,
 
                 val active: Boolean? = null
-            ) {
-            }
+            )
             """.trimIndent()
         assertEquals(expected, dataClass)
     }
@@ -90,15 +86,13 @@ internal class GenerateAllOfTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class Dog(
-
                 @field:Min(4L)
                 val legs: Int? = null,
 
                 val breed: String,
 
                 val name: String
-            ) {
-            }
+            )
             """.trimIndent()
         assertEquals(expected, dataClass)
     }
@@ -115,14 +109,12 @@ internal class GenerateAllOfTest : AbstractKotlinGeneratorClass() {
         val expected =
             """
             data class ExtendedRange(
-
                 @field:DecimalMin(value = "10", inclusive = true)
                 @field:DecimalMax(value = "50", inclusive = true)
                 val value: BigDecimal,
 
                 val label: String
-            ) {
-            }
+            )
             """.trimIndent()
         assertEquals(expected, dataClass)
     }
