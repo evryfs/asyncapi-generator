@@ -22,7 +22,6 @@ nav:
       - Maven: how-to/maven.md
       - Gradle: how-to/gradle.md
       - CLI: how-to/cli.md
-      - Use the core library: how-to/load-asyncapi-document.md
       - Generate Kotlin and Java models: how-to/generate-kotlin-models.md
       - Generate Spring Kafka clients: how-to/generate-spring-kafka-clients.md
       - Generate Avro schemas: how-to/generate-avro-schemas.md

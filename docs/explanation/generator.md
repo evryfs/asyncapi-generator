@@ -17,7 +17,13 @@ touches the file system, so the Gradle plugin can call it while it configures.
 `generate(inputSpec, generation, reportWarnings)` checks the output paths on
 disk, loads, validates and bundles the contract and hands it to
 `GenerationPipeline`. Every failure reaches the frontend as an
-`AsyncApiGenerationException`.
+`AsyncApiGenerationException`. `requireInputFile` lets a frontend report a
+missing contract before any settings error, and `inputFiles` lists every file
+of a contract for incremental builds.
+
+The entry point exists for the CLI, Maven, and Gradle frontends. Core is not a
+library for other code, and the entry point has no compatibility promise
+between versions.
 
 `GenerationPipeline.generate(bundled, configuration)` accepts only a
 `BundledAsyncApiDocument`, which only the bundler can create, and a

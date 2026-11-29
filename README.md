@@ -4,9 +4,7 @@
 ![Release](https://img.shields.io/github/actions/workflow/status/evryfs/asyncapi-generator/release.yml?branch=main&label=release)
 ![Maven Central](https://img.shields.io/maven-central/v/dev.banking.asyncapi.generator/asyncapi-generator-maven-plugin)
 ![AsyncAPI 3.0.x](https://img.shields.io/badge/AsyncAPI-3.0.x-purple)
-![Coverage](https://img.shields.io/badge/coverage-report-blue)
 ![License](https://img.shields.io/github/license/evryfs/asyncapi-generator)
-![Beta](https://img.shields.io/badge/status-beta-yellow)
 
 `asyncapi-generator` is an independent generator for the
 [supported AsyncAPI 3.0.x profile](https://evryfs.github.io/asyncapi-generator/reference/supported-capabilities/).
@@ -60,7 +58,9 @@ mvn generate-sources
 
 ### Gradle
 
-Add this configuration to `build.gradle.kts`:
+With Gradle running on Java 21 (see the
+[Gradle requirements](https://evryfs.github.io/asyncapi-generator/how-to/gradle/#requirements)),
+add this configuration to `build.gradle.kts`:
 
 ```kotlin
 plugins {

@@ -28,8 +28,8 @@ requests repository contents write permission for draft lookup and finalization.
 ## Prepare the draft and tag
 
 Replace `VERSION` with the intended artifact version and `RELEASE_COMMIT` with
-the reviewed commit's full SHA. Tag names must be `vX.Y.Z` or
-`vX.Y.Z-prerelease`, such as `v0.3.5-BETA`. Snapshot versions, build metadata
+the reviewed commit's full SHA. Tag names must be `vX.Y.Z`, such as `v1.0.0`, or
+`vX.Y.Z-prerelease`, such as `v1.1.0-rc1`. Snapshot versions, build metadata
 (`+...`), and leading zeros in numeric version identifiers are rejected.
 
 1. Create a draft on the repository's [GitHub releases page](https://github.com/evryfs/asyncapi-generator/releases).
@@ -53,7 +53,7 @@ tags are accepted. Keep the tag and draft identity unchanged during the run.
 The workflow applies the release version in each build checkout. It does not
 commit version changes back to the repository. A version suffix sets GitHub's
 prerelease flag automatically; the draft's initial toggle does not override it.
-Keep the project's documented beta status unless a separate decision changes it.
+A version without a suffix is published as a stable release.
 
 ## Dispatch from main
 
