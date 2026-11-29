@@ -142,10 +142,10 @@ The generated artifacts are:
 [`NativeAvroApprovalTest`](https://github.com/evryfs/asyncapi-generator/blob/main/asyncapi-generator-core/src/test/kotlin/dev/banking/asyncapi/generator/core/generator/avro/NativeAvroApprovalTest.kt)
 parses and resolves the linked contract before approving both complete artifacts.
 
-SpecificRecord generation requires a native Avro schema with a `namespace`, and
-`modelPackage` must exactly match that namespace. The runtime model is generated
-Java source even when the Kotlin source profile is selected. The application
-must provide the Avro runtime used by the generated class.
+The runtime model is generated Java source even when the Kotlin source profile
+is selected. The application must provide the Avro runtime used by the generated
+class. The package rule is in
+[Native Avro and Protobuf models](generator-configuration.md#native-avro-and-protobuf-models).
 
 ## Avro Projection from an AsyncAPI Schema Object
 
@@ -191,5 +191,25 @@ parses and resolves the linked contract before approving the complete artifact.
 `protobuf-schema` copies native Protobuf schema content without generating Java
 messages or Kotlin DSL source. `schemaPackage` controls the artifact output path;
 it does not rewrite the Protobuf `package`. Runtime message generation instead
-uses a Java or Kotlin source profile with `modelType=protobuf-message` and has
-additional package and `java_multiple_files` input requirements.
+uses a Java or Kotlin source profile with `modelType=protobuf-message`; its
+requirements are in
+[Native Avro and Protobuf models](generator-configuration.md#native-avro-and-protobuf-models).
+
+## Also checked end to end
+
+The [system-test scenarios](https://github.com/evryfs/asyncapi-generator/tree/main/asyncapi-generator-system-test/src/test/scenarios)
+build and compile generated code through every frontend. These show output the
+approvals above do not:
+
+- [`doc-comments`](https://github.com/evryfs/asyncapi-generator/tree/main/asyncapi-generator-system-test/src/test/scenarios/doc-comments):
+  descriptions kept as written in Kotlin, Java, and Avro.
+- [`javadoc-html`](https://github.com/evryfs/asyncapi-generator/tree/main/asyncapi-generator-system-test/src/test/scenarios/javadoc-html):
+  descriptions with `<` and `&` that `javadoc` accepts.
+- [`literal-values`](https://github.com/evryfs/asyncapi-generator/tree/main/asyncapi-generator-system-test/src/test/scenarios/literal-values):
+  defaults and enum values that start with a quote or a YAML block marker.
+- [`integer-enums`](https://github.com/evryfs/asyncapi-generator/tree/main/asyncapi-generator-system-test/src/test/scenarios/integer-enums):
+  integer and number enums typed as their scalar.
+- [`titled-open-objects`](https://github.com/evryfs/asyncapi-generator/tree/main/asyncapi-generator-system-test/src/test/scenarios/titled-open-objects):
+  titled objects without properties typed as maps.
+- [`any-value-properties`](https://github.com/evryfs/asyncapi-generator/tree/main/asyncapi-generator-system-test/src/test/scenarios/any-value-properties):
+  properties whose schema is `true` typed as any value.

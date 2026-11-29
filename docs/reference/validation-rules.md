@@ -106,4 +106,4 @@ This reference records implemented validation rules and their ownership.
 | `AAS3-SCHEMA-DISCRIMINATOR-PROPERTY` | Discriminator property is not locally declared. | AsyncAPI Schema Object | specification / error |
 | <a id="adv-union-indistinguishable-members"></a>`ADV-UNION-INDISTINGUISHABLE-MEMBERS` | `oneOf`/`anyOf` members without a discriminator declare the same property names, so generated code cannot tell them apart. | Project guidance | advisory / warning |
 
-Output-specific incompatibilities of schema features, such as tuple items, untyped enums and patterns, are reported by generation compatibility exceptions.
+Output-specific incompatibilities of schema features, such as tuple items, untyped enums and patterns, are reported during generation; see [Generation compatibility errors](supported-capabilities.md#generation-compatibility-errors).

@@ -32,6 +32,8 @@ as an `.avsc` file and can generate Java SpecificRecord classes from it with
 `modelType` `avro-specific-record`. Choose native Avro when Avro is the wire
 format and the Avro schema is the source of truth, for example when it is
 registered in a schema registry.
+The package rule for SpecificRecords is in
+[Native Avro and Protobuf models](../reference/generator-configuration.md#native-avro-and-protobuf-models).
 
 ## Native Protobuf
 
@@ -41,6 +43,8 @@ unchanged as a `.proto` file and can compile it with `protoc` into Java
 messages, and for Kotlin the official Kotlin DSL, with `modelType`
 `protobuf-message`. There is no projection from AsyncAPI Schema Objects to
 Protobuf.
+The package requirements are in the same
+[reference section](../reference/generator-configuration.md#native-avro-and-protobuf-models).
 
 ## Native JSON Schema
 
