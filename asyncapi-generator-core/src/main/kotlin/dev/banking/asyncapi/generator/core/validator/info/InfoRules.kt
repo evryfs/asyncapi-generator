@@ -5,8 +5,8 @@ import dev.banking.asyncapi.generator.core.model.info.Info
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.INFO_TERMS_URI
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.INFO_TITLE_REQUIRED
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.INFO_VERSION_REQUIRED
-import dev.banking.asyncapi.generator.core.validator.util.requireAbsoluteUri
-import dev.banking.asyncapi.generator.core.validator.util.requireNonBlank
+import dev.banking.asyncapi.generator.core.validator.rules.requireAbsoluteUri
+import dev.banking.asyncapi.generator.core.validator.rules.requireNonBlank
 import dev.banking.asyncapi.generator.core.validator.walk.ObjectRules
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationPath
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationWalk

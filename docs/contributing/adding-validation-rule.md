@@ -52,7 +52,7 @@ walk.results.error(
 ```
 
 Use `warn(...)` for warning rules. Prefer the shared helpers in
-`validator/util` (`requireNonBlank`, `requireAbsoluteUri`,
+`validator/rules` (`requireNonBlank`, `requireAbsoluteUri`,
 `EnumConstrainedValueRules`) when a rule has their shape. A rule that relates
 objects across the whole document is a `DocumentRule`, and a rule for one
 protocol's bindings belongs to its `ProtocolBindingRules`. Rule sets never

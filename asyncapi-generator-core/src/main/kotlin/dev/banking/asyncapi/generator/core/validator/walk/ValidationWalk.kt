@@ -45,7 +45,7 @@ import dev.banking.asyncapi.generator.core.validator.security.SecuritySchemeRule
 import dev.banking.asyncapi.generator.core.validator.servers.ServerRules
 import dev.banking.asyncapi.generator.core.validator.servers.ServerVariableRules
 import dev.banking.asyncapi.generator.core.validator.tags.TagRules
-import dev.banking.asyncapi.generator.core.validator.util.ValidationCollector
+import dev.banking.asyncapi.generator.core.validator.walk.ValidationCollector
 
 /**
  * One validation run over the linked model.

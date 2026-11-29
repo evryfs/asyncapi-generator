@@ -1,4 +1,4 @@
-package dev.banking.asyncapi.generator.core.validator.util
+package dev.banking.asyncapi.generator.core.validator.rules
 
 import org.junit.jupiter.api.Test
 import kotlin.test.assertFalse

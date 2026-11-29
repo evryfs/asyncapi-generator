@@ -4,8 +4,8 @@ import dev.banking.asyncapi.generator.core.context.AsyncApiContext
 import dev.banking.asyncapi.generator.core.model.operations.OperationReplyAddress
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.REPLY_ADDRESS_FORMAT
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.REPLY_ADDRESS_REQUIRED
-import dev.banking.asyncapi.generator.core.validator.util.ValidationFormats
-import dev.banking.asyncapi.generator.core.validator.util.requireNonBlank
+import dev.banking.asyncapi.generator.core.validator.rules.ValidationFormats
+import dev.banking.asyncapi.generator.core.validator.rules.requireNonBlank
 import dev.banking.asyncapi.generator.core.validator.walk.ObjectRules
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationPath
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationWalk

@@ -1,7 +1,7 @@
 package dev.banking.asyncapi.generator.core.validator.schemas
 
 import dev.banking.asyncapi.generator.core.model.schemas.Schema
-import dev.banking.asyncapi.generator.core.validator.util.ValidationCollector
+import dev.banking.asyncapi.generator.core.validator.walk.ValidationCollector
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationPath
 
 /**

@@ -43,6 +43,7 @@ internal class BindingRules(
             return
         }
 
+        // The check above returned unless every property name is a String.
         @Suppress("UNCHECKED_CAST")
         val stringProperties = properties as Map<String, Any?>
         protocolRules[binding.protocol]?.check(binding, stringProperties, path, walk)

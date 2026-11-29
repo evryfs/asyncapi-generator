@@ -75,6 +75,7 @@ internal class ParserNode(
                     ),
         )
 
+    // ParserValueExpectation.expect checks the value against typeOf<T>() and fails otherwise, so the cast holds.
     @Suppress("UNCHECKED_CAST")
     inline fun <reified T> expect(): T =
         ParserValueExpectation.expect(

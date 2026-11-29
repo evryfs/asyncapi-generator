@@ -9,7 +9,7 @@ import dev.banking.asyncapi.generator.core.parser.node.ParserNodeFactory
 import dev.banking.asyncapi.generator.core.source.SourceReader
 import dev.banking.asyncapi.generator.core.validator.AsyncApiValidator
 import dev.banking.asyncapi.generator.core.validator.LoadedTargetValidator
-import dev.banking.asyncapi.generator.core.validator.util.ValidationWarningCollector
+import dev.banking.asyncapi.generator.core.validator.walk.ValidationWarningCollector
 import java.io.File
 
 /**

@@ -2,7 +2,7 @@ package dev.banking.asyncapi.generator.core.validator.bindings
 
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.KAFKA_SCHEMA_REGISTRY_URL
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.KAFKA_SCHEMA_REGISTRY_VENDOR_URL
-import dev.banking.asyncapi.generator.core.validator.util.ValidationFormats
+import dev.banking.asyncapi.generator.core.validator.rules.ValidationFormats
 
 /** The rules of the Kafka server binding. */
 internal object KafkaServerBindingRules {

@@ -12,8 +12,8 @@ import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.OAUTH_
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.OAUTH_TOKEN_URL_FORMAT
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.OAUTH_TOKEN_URL_REQUIRED
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.SECURITY_OAUTH_FLOWS
-import dev.banking.asyncapi.generator.core.validator.util.ValidationCollector
-import dev.banking.asyncapi.generator.core.validator.util.requireAbsoluteUri
+import dev.banking.asyncapi.generator.core.validator.rules.requireAbsoluteUri
+import dev.banking.asyncapi.generator.core.validator.walk.ValidationCollector
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationPath
 
 /**

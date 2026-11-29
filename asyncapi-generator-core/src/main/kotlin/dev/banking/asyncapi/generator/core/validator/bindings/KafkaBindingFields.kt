@@ -7,7 +7,7 @@ import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.KAFKA_
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.KAFKA_BINDING_FIELD_TYPE
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.KAFKA_CHANNEL_POSITIVE_INTEGER
 import dev.banking.asyncapi.generator.core.source.SourceLocation
-import dev.banking.asyncapi.generator.core.validator.util.ValidationCollector
+import dev.banking.asyncapi.generator.core.validator.walk.ValidationCollector
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationPath
 import java.math.BigDecimal
 import java.math.BigInteger

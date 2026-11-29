@@ -7,7 +7,7 @@ import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.MESSAG
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.MESSAGE_EXAMPLE_FORMAT
 import dev.banking.asyncapi.generator.core.model.validator.ValidationRule.MESSAGE_EXAMPLE_SCHEMA
 import dev.banking.asyncapi.generator.core.validator.schemas.SchemaInstanceValidator
-import dev.banking.asyncapi.generator.core.validator.util.ValidationCollector
+import dev.banking.asyncapi.generator.core.validator.walk.ValidationCollector
 import dev.banking.asyncapi.generator.core.validator.walk.ValidationPath
 
 /**

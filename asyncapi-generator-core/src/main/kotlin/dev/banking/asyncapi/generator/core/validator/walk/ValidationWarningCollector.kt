@@ -1,4 +1,4 @@
-package dev.banking.asyncapi.generator.core.validator.util
+package dev.banking.asyncapi.generator.core.validator.walk
 
 import dev.banking.asyncapi.generator.core.model.validator.ValidationConcern
 import dev.banking.asyncapi.generator.core.model.validator.ValidationFinding
