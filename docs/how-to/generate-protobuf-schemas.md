@@ -93,8 +93,9 @@ Use a `java` or `kotlin` execution with model type `protobuf-message`:
 In Gradle set `modelConfig { modelType.set("protobuf-message") }`; in the CLI
 pass `--model-type protobuf-message`. The schema must meet two requirements:
 
-- `modelPackage` must equal `option java_package`, or the Protobuf `package`
-  when `java_package` is not set; and
+- `modelPackage` must match the schema's Java package, as described in
+  [Native Avro and Protobuf models](../reference/generator-configuration.md#native-avro-and-protobuf-models);
+  and
 - the schema must set `option java_multiple_files = true`.
 
 With `java`, the result is the Java message classes. With `kotlin`, it is the
@@ -104,20 +105,10 @@ for the Kotlin DSL also `com.google.protobuf:protobuf-kotlin` 3.25.x.
 
 ## Make protoc available
 
-Message generation runs `protoc` version `3.25.5`, published as the Maven
-artifact `com.google.protobuf:protoc`. Only executions with
-`protobuf-message` resolve it.
-
-- **Maven** resolves it through the project's repositories, so `settings.xml`
-  mirrors, proxies, and credentials apply. Nothing else is needed when your
-  repository manager proxies Maven Central.
-- **Gradle** resolves it through the `asyncApiProtoc` configuration from the
-  project's `repositories`, so the build must declare a repository that
-  provides it, such as `mavenCentral()` or your mirror.
-- **The CLI** uses the copy in the local Maven repository (`~/.m2/repository`,
-  or the `maven.repo.local` system property) and otherwise downloads it from
-  Maven Central, checks its SHA-1 checksum, and stores it there. The download
-  uses the JVM proxy settings.
+Message generation runs `protoc` version `3.25.5`. Each frontend resolves it
+as described in
+[Protobuf compiler](../reference/generator-configuration.md#protobuf-compiler).
+Only executions with `protobuf-message` need it.
 
 On build machines without repository access, install `protoc` yourself and
 point the generator at it:

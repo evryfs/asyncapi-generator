@@ -39,12 +39,13 @@ Run the execution with:
 mvn generate-sources
 ```
 
-Generated sources are written to `target/generated-sources/asyncapi` by
-default. An execution that generates sources registers the output directory
-as a compile source root, and one that generates schemas registers its schema
-files as resources, so `mvn compile` and
-`mvn package` pick them up without further configuration. The goal binds to
-`generate-sources` by default.
+Generated sources are written to `target/generated-sources/asyncapi` by default;
+see [Output
+directories](../reference/generator-configuration.md#output-directories) for the
+output path rules. An execution that generates sources registers the output
+directory as a compile source root, and one that generates schemas registers its
+schema files as resources, so `mvn compile` and `mvn package` pick them up
+without further configuration. The goal binds to `generate-sources` by default.
 
 ## Configure models
 
@@ -96,8 +97,9 @@ client setting.
 
 Settings in the plugin-level `<configuration>` apply to every execution, which
 is useful for one `clientConfig` shared by several contracts. An execution
-without `clientPackage` ignores inherited client settings and prints a
-warning. Silence it for executions that intentionally generate no client:
+without `clientPackage` ignores inherited client settings and prints the
+`unused-client-config` warning. Silence it for executions that intentionally
+generate no client:
 
 ```xml
 <plugin>
@@ -141,8 +143,9 @@ warning. Silence it for executions that intentionally generate no client:
 </plugin>
 ```
 
-`suppressedWarnings` can also be set at plugin level. Unknown warning ids fail
-the build. See [Configuration warnings](../reference/generator-configuration.md#configuration-warnings).
+`suppressedWarnings` can also be set at plugin level. See
+[Configuration warnings](../reference/generator-configuration.md#configuration-warnings)
+for the rules.
 
 ## Generate schemas
 
@@ -162,12 +165,18 @@ The schema-only generator profiles are `avro-schema`, `protobuf-schema`, and
 [Generate Protobuf schemas and models](generate-protobuf-schemas.md), and
 [Generate JSON schemas](generate-json-schemas.md).
 
+Two executions that write a schema to the same resource path both register
+their output directory as a resource root. Maven copies the resources in
+order, so the last copy is the one in the build output. Give the executions
+distinct `schemaPackage` values or distinct `outputDirectory` values so every
+schema keeps its own path.
+
 ## Use a local protoc
 
 Executions with `modelType` `protobuf-message` resolve
-`com.google.protobuf:protoc` through the project's repositories, so your
-`settings.xml` mirrors, proxies, and credentials apply. Other executions never
-resolve it. To use a local executable instead, set `protocExecutable`:
+`com.google.protobuf:protoc` through the project's repositories; see
+[Protobuf compiler](../reference/generator-configuration.md#protobuf-compiler).
+To use a local executable instead, set `protocExecutable`:
 
 ```xml
 <configuration>

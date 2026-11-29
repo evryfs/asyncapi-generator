@@ -82,8 +82,25 @@ channel gets one method in each interface:
   declares those parameters.
 - An array payload is typed as a `List` of its item type, and an `integer`
   payload as `Long` for `format: int64` or bounds outside the 32-bit range.
+  A scalar payload gets the type the models give the same schema: a string
+  with `format` `uuid`, `date`, or `date-time` is `UUID`, `LocalDate`, or
+  `OffsetDateTime`, a `number` is `Double`, and a `number` with `multipleOf` is
+  `BigDecimal`. This holds for the producer and the consumer method, in Kotlin
+  and Java.
 - Each interface has a topic constant, such as
   `ACCOUNT_UPDATED_TOPIC_ADDRESS`, holding the channel address.
+
+Generation fails, naming the channel, when:
+
+- a channel has no `address`;
+- a channel declares no messages;
+- two channel IDs become the same interface name after normalization, such as
+  `account-events` and `account_events`; or
+- two messages of one channel become the same method name.
+
+Rename or complete the channel or message in the contract. These are listed
+with the other
+[generation compatibility errors](../reference/supported-capabilities.md#generation-compatibility-errors).
 
 The interfaces do not create beans, register listeners, or configure brokers,
 serializers, consumer groups, retries, or transactions. The generated KDoc and

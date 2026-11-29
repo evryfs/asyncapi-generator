@@ -64,9 +64,10 @@ application.
 | Integer or number enum                     | Its scalar type, as in the models                                                          |
 | Reference to another schema                | The full name of that schema, such as `com.example.accounts.avro.AccountStatus`            |
 | `string`                                   | `string`; `format` `uuid` adds logical type `uuid`                                         |
+| `string` with `format` `time`              | Plain `string`, with no logical type                                                       |
 | `string` with `format` `date` / `date-time` | `int` with logical type `date` / `long` with logical type `timestamp-millis`             |
 | `integer`                                  | `int`, or `long` for `format: int64` or bounds outside the 32-bit range, as in the models  |
-| `number`                                   | `double`, for every `format`                                                               |
+| `number`                                   | `double`, for every `format` (`float` and `double` included) and also with `multipleOf`    |
 | `boolean`                                  | `boolean`                                                                                  |
 | `array`                                    | `array`, with item types mapped recursively, including arrays of arrays                    |
 | Object with `additionalProperties`         | `map`, with value types mapped recursively                                                 |
@@ -138,9 +139,10 @@ model type `avro-specific-record`:
 ```
 
 In Gradle set `modelConfig { modelType.set("avro-specific-record") }`; in the
-CLI pass `--model-type avro-specific-record`. `modelPackage` must equal the
-`namespace` of every native Avro payload schema, and the schema must declare
-one. The generated classes are Java source even with the `kotlin` generator,
+CLI pass `--model-type avro-specific-record`. The schema must declare a
+`namespace`, and `modelPackage` must equal it; see
+[Native Avro and Protobuf models](../reference/generator-configuration.md#native-avro-and-protobuf-models).
+The generated classes are Java source even with the `kotlin` generator,
 and the application needs `org.apache.avro:avro` on the classpath. An
 optional `schemaPackage` changes the directory of the written `.avsc` files,
 not the namespace inside them.
