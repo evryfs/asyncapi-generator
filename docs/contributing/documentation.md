@@ -47,6 +47,15 @@ focused ApprovalTest, and complete approved artifact from the
 [generated output example catalog](../reference/generated-output-examples.md).
 Do not duplicate complete generated files in Markdown.
 
+The approval files in core
+(`asyncapi-generator-core/src/test/resources/approvals/`) stay the documented
+source for generated examples. The system-test scenarios
+(`asyncapi-generator-system-test/src/test/scenarios/`) are the end-to-end check:
+they compile and run the generated code through every frontend. Link a
+scenario from a page only where it shows something the approvals do not, such
+as a build configuration, a failure reported by a frontend, or generated code
+that runs.
+
 Use public configuration names from the
 [generator configuration reference](../reference/generator-configuration.md).
 An example should make the relationship between input, configuration, test,

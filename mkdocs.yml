@@ -42,7 +42,6 @@ nav:
       - Schema formats: explanation/schema-formats.md
   - Maintainer documentation:
       - Architecture and contracts:
-          - Reader architecture: explanation/reader.md
           - Reader contract: reference/reader-contract.md
           - Parser architecture: explanation/parser.md
           - Validator architecture: explanation/validator.md

@@ -1,55 +1,39 @@
 # Bundler strategy
 
 This page is for maintainers changing the bundler in `asyncapi-generator-core`,
-package `dev.banking.asyncapi.generator.core.bundler`. The user-level
-behavior is described in
+package `dev.banking.asyncapi.generator.core.bundler`. The user-level behavior
+is described in
 [Bundle multi-file documents](../how-to/bundle-multi-file-documents.md).
 
 ## Contract
 
-`AsyncApiBundler.bundle(loaded)` takes the result of
-`AsyncApiDocumentLoader.load`, which has already read every referenced file,
-resolved every `$ref`, and validated the contract. It returns a
-`BundledAsyncApiDocument`, the only input the generator accepts.
+- **Input:** the load result, whose document has been read, parsed, linked, and
+  validated. Every reference is linked.
+- **Output:** a `BundledAsyncApiDocument`, the only input the generator accepts.
+- **Invariants:**
+  - The bundler is a pure transformation of the domain model. It does not read
+    files, parse YAML or JSON, validate, or generate code, and it does not
+    modify the loaded document.
+  - Every call starts with fresh state, so calls do not affect each other.
+  - Reference identity includes the file a reference was written in, so
+    same-named files in different directories never share visited or recursion
+    state.
 
-The bundler is a pure transformation of the domain model. It does not read
-files, parse YAML or JSON, validate, or generate code, and it does not modify
-the loaded document.
+## Steps
 
-## Architecture
+The entry type is `AsyncApiBundler`. One call bundles, in this order, the info,
+servers, channels, operations, and components of the root document. Each
+member that is either inline or a `$ref` is bundled the same way:
 
-**`BundlingWalk`** holds one bundler per kind of object and does the step every
-inline-or-reference member shares. An inline object has its members bundled; a
-`$ref` not yet followed on the current path becomes an inline copy of its
-bundled object; a `$ref` already followed on the path stays a `$ref`, which ends
-recursion. Each kind of member is a `MemberKind`: how to wrap an object or a
-reference back into the member type, and how to bundle the object's members.
-Objects without members to bundle (tags, external docs, parameters,
-correlation ids, security schemes, server variables, reply addresses) have no
-bundle function and are copied in as they are.
+1. An inline object has its members bundled.
+2. A `$ref` not yet followed on the current path becomes an inline copy of the
+   bundled object it leads to.
+3. A `$ref` already followed on the current path stays a `$ref`, which ends
+   recursion.
 
-**Object bundlers** (`ChannelBundler`, `MessageBundler`, `OperationBundler`, …)
-rebuild their object from its bundled members, in a fixed order, and never
-build another bundler. The order matters: it decides the order in which
-schemas are promoted into `components.schemas`.
-
-**`SchemaBundler`** rebuilds an inline schema from its bundled child schemas,
-external docs and bindings, and hands a schema `$ref` to
-**`SchemaReferenceBundler`**, which keeps, inlines or promotes it by the rules
-below.
-
-**`BundlingRun`** holds what one call to `bundle` shares: the
-`PromotedSchemaRegistry` and the `SchemaRecursionAnalyzer`. **`BundlingScope`**
-is where the bundler is in the document: the references followed to get there,
-whether that left the root document, and which root component schema is being
-defined. A scope never changes; following a reference returns a new one.
-
-`Schema.childSchemas()` in the model lists every schema a schema holds
-directly. The recursion analyzer uses it, and a model test fails when a
-schema-valued field of `Schema` is missing from it.
-
-To bundle a new member of an object, add it to the object's bundler; for a new
-kind of inline-or-reference member, add a `MemberKind` to the walk.
+Schemas that are promoted along the way are added to `components.schemas`
+after the walk. The order of the steps decides the order of the promoted
+schemas.
 
 ## Rules
 
@@ -83,21 +67,15 @@ The bundlers replace resolved references as follows:
   is rewritten to point there. Only a pointer of exactly three segments
   (`#/components/schemas/<Name>`) names a component schema; a deeper pointer
   such as `#/components/schemas/Order/properties/total` is an ordinary schema
-  and is inlined. `PromotedSchemaRegistry` tracks promoted
-  schemas by model identity and by name. A second schema with the same name
-  and the same serialized content reuses the first; different content fails
-  with `AsyncApiBundlingException.PromotedSchemaNameCollision`.
-- Other schema references are inlined. `BundlingScope` tracks visited
-  references so recursion through inlined schemas terminates;
-  `SchemaRecursionAnalyzer` identifies recursive schemas that must be promoted
-  instead.
+  and is inlined. A second promoted schema with the same name and the same
+  serialized content reuses the first; different content fails with
+  `AsyncApiBundlingException.PromotedSchemaNameCollision`.
+- Other schema references are inlined. Visited references are tracked, so
+  recursion through inlined schemas ends; recursive schemas are promoted
+  instead of inlined.
 
 Specification extensions (`x-*`) are part of the model of every extensible
 object and are written to the bundle.
-
-References are identified by the unique id of the file they were written in, so
-same-named files in different directories never share visited or recursion
-state.
 
 Keeping and promoting component schema names is what makes code generated
 from a bundle identical to code generated from the original files: generated
