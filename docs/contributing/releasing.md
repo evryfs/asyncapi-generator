@@ -91,8 +91,8 @@ can therefore require a later smoke-test retry.
 The published GitHub release contains these CLI assets:
 
 ```text
-asyncapi-generator-VERSION-bin.tar.gz
-asyncapi-generator-VERSION-bin.zip
+asyncapi-gen-VERSION-bin.tar.gz
+asyncapi-gen-VERSION-bin.zip
 SHA256SUMS
 ```
 

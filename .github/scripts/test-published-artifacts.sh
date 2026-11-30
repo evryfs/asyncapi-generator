@@ -69,7 +69,7 @@ EOF
         curl --location --fail --silent --show-error \
             "$central/$group_path/asyncapi-generator-cli/$version/asyncapi-generator-cli-$version.jar" \
             --output "$test_dir/cli.jar"
-        test "$(java -jar "$test_dir/cli.jar" --version)" = "asyncapi-generator version $version"
+        test "$(java -jar "$test_dir/cli.jar" --version)" = "asyncapi-gen version $version"
         java -jar "$test_dir/cli.jar" --input-spec api.yaml --generator-name kotlin \
             --model-package com.example.smoke.model --output-directory cli-output
         grep -Fq 'data class MyAccountUpdatedPayload' \

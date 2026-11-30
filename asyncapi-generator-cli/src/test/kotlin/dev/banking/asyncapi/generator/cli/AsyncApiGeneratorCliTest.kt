@@ -42,7 +42,7 @@ class AsyncApiGeneratorCliTest {
             )
 
         assertEquals(0, result.statusCode, result.output)
-        assertTrue(result.stdout.contains("asyncapi-generator"))
+        assertTrue(result.stdout.lines().contains("# Command completion for asyncapi-gen"), result.stdout)
         assertTrue(result.stdout.contains("--generator-name"))
         assertTrue(result.stdout.contains("--topic-parameter-property"))
     }

@@ -36,7 +36,7 @@ asyncApiGenerator {
 CLI:
 
 ```sh
-asyncapi-generator \
+asyncapi-gen \
   --input-spec src/main/asyncapi/main.yaml \
   --generator-name asyncapi-yaml \
   --output-file target/asyncapi/accounts.yaml

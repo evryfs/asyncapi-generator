@@ -37,7 +37,7 @@ asyncApiGenerator {
 CLI:
 
 ```sh
-asyncapi-generator \
+asyncapi-gen \
   --input-spec src/main/resources/asyncapi.yaml \
   --generator-name kotlin \
   --model-package com.example.payments.model

@@ -58,8 +58,8 @@ jobs:
         with:
           name: cli-distributions
           path: |
-            asyncapi-generator-cli/target/asyncapi-generator-*-bin.tar.gz
-            asyncapi-generator-cli/target/asyncapi-generator-*-bin.zip
+            asyncapi-generator-cli/target/asyncapi-gen-*-bin.tar.gz
+            asyncapi-generator-cli/target/asyncapi-gen-*-bin.zip
           if-no-files-found: error
           compression-level: 0
 
@@ -92,12 +92,12 @@ jobs:
       - name: Test Unix distribution
         if: runner.os == 'Linux'
         shell: bash
-        run: sh .github/scripts/test-cli-distribution.sh "cli-distributions/asyncapi-generator-$CLI_VERSION-bin.tar.gz" "$CLI_VERSION"
+        run: sh .github/scripts/test-cli-distribution.sh "cli-distributions/asyncapi-gen-$CLI_VERSION-bin.tar.gz" "$CLI_VERSION"
 
       - name: Test Windows distribution
         if: runner.os == 'Windows'
         shell: pwsh
-        run: ./.github/scripts/test-cli-distribution.ps1 -Archive "cli-distributions/asyncapi-generator-$env:CLI_VERSION-bin.zip" -Version $env:CLI_VERSION
+        run: ./.github/scripts/test-cli-distribution.ps1 -Archive "cli-distributions/asyncapi-gen-$env:CLI_VERSION-bin.zip" -Version $env:CLI_VERSION
 
   system-test:
     runs-on: ubuntu-latest

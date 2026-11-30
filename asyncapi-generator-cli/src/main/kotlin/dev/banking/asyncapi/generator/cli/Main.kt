@@ -18,7 +18,7 @@ fun main(args: Array<String>) = AsyncApiGeneratorCli().main(args)
 /**
  * Command-line frontend for one AsyncAPI generation request.
  */
-class AsyncApiGeneratorCli : CliktCommand(name = "asyncapi-generator") {
+class AsyncApiGeneratorCli : CliktCommand(name = "asyncapi-gen") {
     override val printHelpOnEmptyArgs: Boolean = true
 
     init {

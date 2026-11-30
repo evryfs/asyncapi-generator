@@ -77,8 +77,8 @@ jobs:
         with:
           name: release-cli-distributions
           path: |
-            asyncapi-generator-cli/target/asyncapi-generator-*-bin.tar.gz
-            asyncapi-generator-cli/target/asyncapi-generator-*-bin.zip
+            asyncapi-generator-cli/target/asyncapi-gen-*-bin.tar.gz
+            asyncapi-generator-cli/target/asyncapi-gen-*-bin.zip
             asyncapi-generator-cli/target/SHA256SUMS
           if-no-files-found: error
           compression-level: 0
@@ -286,12 +286,12 @@ jobs:
       - name: Test Unix distribution
         if: runner.os == 'Linux'
         shell: bash
-        run: sh .github/scripts/test-cli-distribution.sh "release-assets/asyncapi-generator-$RELEASE_VERSION-bin.tar.gz" "$RELEASE_VERSION"
+        run: sh .github/scripts/test-cli-distribution.sh "release-assets/asyncapi-gen-$RELEASE_VERSION-bin.tar.gz" "$RELEASE_VERSION"
 
       - name: Test Windows distribution
         if: runner.os == 'Windows'
         shell: pwsh
-        run: ./.github/scripts/test-cli-distribution.ps1 -Archive "release-assets/asyncapi-generator-${env:RELEASE_VERSION}-bin.zip" -Version $env:RELEASE_VERSION
+        run: ./.github/scripts/test-cli-distribution.ps1 -Archive "release-assets/asyncapi-gen-${env:RELEASE_VERSION}-bin.zip" -Version $env:RELEASE_VERSION
 
   finalize:
     needs: [prepare, verify, maven-central, gradle-central, gradle-portal, published-artifacts, cli-distributions]

@@ -5,17 +5,18 @@ Use Java 21 and choose a published `VERSION` from the
 For releases with portable CLI assets, install the archive as described below.
 The executable [Maven Central JAR](https://central.sonatype.com/artifact/dev.banking.asyncapi.generator/asyncapi-generator-cli)
 is also available, including for earlier releases without portable assets.
+The CLI command is `asyncapi-gen`.
 
 ## Install on Linux or macOS
 
-Download `asyncapi-generator-VERSION-bin.tar.gz` and `SHA256SUMS` from the same
+Download `asyncapi-gen-VERSION-bin.tar.gz` and `SHA256SUMS` from the same
 release. Replace `VERSION` in these commands with the selected artifact version,
 without the tag's leading `v`.
 
 Check the archive's SHA-256 hash before unpacking:
 
 ```sh
-shasum -a 256 asyncapi-generator-VERSION-bin.tar.gz
+shasum -a 256 asyncapi-gen-VERSION-bin.tar.gz
 ```
 
 On Linux, `sha256sum` is another option. Compare the result with the matching
@@ -23,35 +24,35 @@ archive's entry in `SHA256SUMS`, then unpack and add its `bin` directory to
 your current shell's `PATH`:
 
 ```sh
-tar -xzf asyncapi-generator-VERSION-bin.tar.gz
-export PATH="$PWD/asyncapi-generator-VERSION/bin:$PATH"
-asyncapi-generator --version
+tar -xzf asyncapi-gen-VERSION-bin.tar.gz
+export PATH="$PWD/asyncapi-gen-VERSION/bin:$PATH"
+asyncapi-gen --version
 ```
 
 ## Install on Windows
 
-Download `asyncapi-generator-VERSION-bin.zip` and `SHA256SUMS` from the same
+Download `asyncapi-gen-VERSION-bin.zip` and `SHA256SUMS` from the same
 release. In PowerShell, check the archive's hash:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\asyncapi-generator-VERSION-bin.zip
+Get-FileHash -Algorithm SHA256 .\asyncapi-gen-VERSION-bin.zip
 ```
 
 Compare it with the matching entry in `SHA256SUMS`. Then unpack and add the
 `bin` directory to your current session's `PATH`:
 
 ```powershell
-Expand-Archive -LiteralPath .\asyncapi-generator-VERSION-bin.zip -DestinationPath .
-$env:PATH = "$($PWD.Path)\asyncapi-generator-VERSION\bin;$env:PATH"
-asyncapi-generator --version
+Expand-Archive -LiteralPath .\asyncapi-gen-VERSION-bin.zip -DestinationPath .
+$env:PATH = "$($PWD.Path)\asyncapi-gen-VERSION\bin;$env:PATH"
+asyncapi-gen --version
 ```
 
 The batch launcher works from PowerShell and Command Prompt when `bin` is on
-`PATH`. Both platforms print `asyncapi-generator version VERSION`.
+`PATH`. Both platforms print `asyncapi-gen version VERSION`.
 
 For future terminals, add the absolute `bin` directory to your shell profile
 or Windows user `PATH`. Keep the extracted directory intact: the launchers
-locate `lib/asyncapi-generator.jar` relative to `bin`. They use
+locate `lib/asyncapi-gen.jar` relative to `bin`. They use
 `JAVA_HOME/bin/java` when `JAVA_HOME` is set, otherwise Java on `PATH`.
 
 ## Run the Maven Central JAR
@@ -69,7 +70,7 @@ java -jar asyncapi-generator-cli-VERSION.jar \
   --model-package com.example.model
 ```
 
-In the remaining examples, replace `asyncapi-generator` with
+In the remaining examples, replace `asyncapi-gen` with
 `java -jar asyncapi-generator-cli-VERSION.jar` when using this alternative.
 
 ## Build the distribution from source
@@ -89,7 +90,7 @@ are not attached to Maven Central publication.
 ## Generate Kotlin models
 
 ```sh
-asyncapi-generator \
+asyncapi-gen \
   --input-spec src/main/resources/asyncapi.yaml \
   --generator-name kotlin \
   --model-package com.example.model
@@ -143,7 +144,7 @@ the output directory when you need it to contain only the current output.
 ## Generate Spring Kafka clients
 
 ```sh
-asyncapi-generator \
+asyncapi-gen \
   --input-spec src/main/resources/asyncapi.yaml \
   --generator-name kotlin \
   --model-package com.example.model \
@@ -173,7 +174,7 @@ portable launchers, in the `JAVA_TOOL_OPTIONS` environment variable. Without
 network access, point the CLI at a local executable:
 
 ```sh
-asyncapi-generator \
+asyncapi-gen \
   --input-spec src/main/resources/asyncapi.yaml \
   --generator-name java \
   --model-package com.example.events \
@@ -186,7 +187,7 @@ asyncapi-generator \
 Select a schema generator profile and provide the schema package. This example generates Avro schema files without runtime models:
 
 ```sh
-asyncapi-generator \
+asyncapi-gen \
   --input-spec src/main/resources/asyncapi.yaml \
   --generator-name avro-schema \
   --schema-package com.example.schema.avro
@@ -197,7 +198,7 @@ The schema-only generator profiles are `avro-schema`, `protobuf-schema`, and `js
 ## Bundle a document
 
 ```sh
-asyncapi-generator \
+asyncapi-gen \
   --input-spec src/main/resources/asyncapi.yaml \
   --generator-name asyncapi-yaml \
   --output-file target/bundled-asyncapi.yaml

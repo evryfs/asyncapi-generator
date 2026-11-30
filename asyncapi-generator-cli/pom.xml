@@ -185,7 +185,7 @@
                                     <descriptors>
                                         <descriptor>src/assembly/bin.xml</descriptor>
                                     </descriptors>
-                                    <finalName>asyncapi-generator-${project.version}</finalName>
+                                    <finalName>asyncapi-gen-${project.version}</finalName>
                                     <!-- Portable archives are GitHub assets, not Maven artifacts. -->
                                     <attach>false</attach>
                                 </configuration>

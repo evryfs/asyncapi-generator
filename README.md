@@ -85,13 +85,13 @@ asyncApiGenerator {
 ### CLI
 
 The [CLI guide](https://evryfs.github.io/asyncapi-generator/how-to/cli/) covers
-portable release archives for Linux, macOS, and Windows, plus direct
-`java -jar` execution from Maven Central. With the distribution's `bin`
-directory on `PATH`, check the version and generate models:
+portable release archives for Linux, macOS, and Windows, plus direct `java -jar`
+execution from Maven Central. With the distribution's `bin` directory on `PATH`,
+the command is `asyncapi-gen`. Check the version and generate models:
 
 ```shell
-asyncapi-generator --version
-asyncapi-generator \
+asyncapi-gen --version
+asyncapi-gen \
   --input-spec src/main/resources/asyncapi.yaml \
   --generator-name kotlin \
   --model-package com.example.model

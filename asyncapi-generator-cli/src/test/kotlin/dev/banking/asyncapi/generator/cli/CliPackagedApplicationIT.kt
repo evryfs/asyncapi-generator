@@ -22,7 +22,7 @@ class CliPackagedApplicationIT {
 
         assertEquals(0, result.exitCode)
         assertEquals(
-            "asyncapi-generator version ${PackagedCliFixture.expectedVersion}",
+            "asyncapi-gen version ${PackagedCliFixture.expectedVersion}",
             result.stdout.trim(),
         )
     }
@@ -33,7 +33,7 @@ class CliPackagedApplicationIT {
 
         assertEquals(0, result.exitCode)
         assertTrue(result.stderr.isBlank(), result.stderr)
-        assertTrue(result.stdout.contains("Usage: asyncapi-generator"))
+        assertTrue(result.stdout.contains("Usage: asyncapi-gen [<options>]"))
         assertTrue(result.stdout.contains("--input-spec"))
         assertTrue(result.stdout.contains("--generator-name"))
         assertTrue(result.stdout.contains("Run a repeatable generation request from an argument file"))
@@ -45,7 +45,7 @@ class CliPackagedApplicationIT {
         val result = PackagedCliFixture.run("--generate-completion", "bash")
 
         assertEquals(0, result.exitCode)
-        assertTrue(result.stdout.contains("asyncapi-generator"))
+        assertTrue(result.stdout.lines().contains("# Command completion for asyncapi-gen"), result.stdout)
         assertTrue(result.stdout.contains("--generator-name"))
         assertTrue(result.stdout.contains("--topic-parameter-property"))
     }
