@@ -65,7 +65,7 @@ asyncApiGenerator {
 CLI:
 
 ```sh
-asyncapi-generator \
+asyncapi-gen \
   --input-spec src/main/resources/asyncapi.yaml \
   --generator-name protobuf-schema \
   --schema-package com.example.events.proto

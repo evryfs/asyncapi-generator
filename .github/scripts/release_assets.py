@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 def archive_paths(directory, version):
-    return [directory / f"asyncapi-generator-{version}-bin.{suffix}" for suffix in ["tar.gz", "zip"]]
+    return [directory / f"asyncapi-gen-{version}-bin.{suffix}" for suffix in ["tar.gz", "zip"]]
 
 
 def sha256(path):

@@ -15,8 +15,8 @@ class ReleaseAssetsTest(unittest.TestCase):
                 path.write_bytes(b"archive")
             digest = hashlib.sha256(b"archive").hexdigest()
             expected = (
-                f"{digest}  asyncapi-generator-1.2.3-bin.tar.gz\n"
-                f"{digest}  asyncapi-generator-1.2.3-bin.zip\n"
+                f"{digest}  asyncapi-gen-1.2.3-bin.tar.gz\n"
+                f"{digest}  asyncapi-gen-1.2.3-bin.zip\n"
             ).encode()
             self.assertEqual(expected, checksum_manifest(root, "1.2.3"))
             manifest = root / "SHA256SUMS"

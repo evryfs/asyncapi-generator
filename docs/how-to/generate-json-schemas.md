@@ -33,7 +33,7 @@ asyncApiGenerator {
 CLI:
 
 ```sh
-asyncapi-generator \
+asyncapi-gen \
   --input-spec src/main/resources/asyncapi.yaml \
   --generator-name json-schema \
   --schema-package com.example.accounts.json
